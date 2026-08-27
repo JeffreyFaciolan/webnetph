@@ -1,0 +1,679 @@
+import InputError from '@/components/input-error';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import AppLayout from '@/layouts/app-layout';
+import { usePhilippineLocations, type LocationOption } from '@/hooks/use-philippine-locations';
+import { type BreadcrumbItem } from '@/types';
+import { Head, useForm } from '@inertiajs/react';
+import { CalendarDays, Dumbbell, Plus, Save, Trash2, Upload } from 'lucide-react';
+import { FormEventHandler, ReactNode, useEffect, useState } from 'react';
+
+type LocationSelection = {
+    location: string;
+    location_province_code: string;
+    location_province: string;
+    location_city_code: string;
+    location_city: string;
+};
+
+const breadcrumbs: BreadcrumbItem[] = [
+    {
+        title: 'Dashboard',
+        href: route('dashboard'),
+    },
+    {
+        title: 'Coach Profile',
+        href: route('coach.profile.edit'),
+    },
+];
+
+type Sport = {
+    id: number;
+    name: string;
+    slug: string;
+};
+
+type CoachService = {
+    id?: number;
+    name: string;
+    description?: string | null;
+    duration_minutes: number | string;
+    price: number | string;
+    is_active: boolean;
+};
+
+type CoachProfile = {
+    id: number;
+    display_name: string;
+    slug?: string | null;
+    headline?: string | null;
+    bio?: string | null;
+    location?: string | null;
+    location_province_code?: string | null;
+    location_province?: string | null;
+    location_city_code?: string | null;
+    location_city?: string | null;
+    phone?: string | null;
+    contact_messenger?: string | null;
+    contact_whatsapp?: string | null;
+    contact_facebook?: string | null;
+    contact_instagram?: string | null;
+    contact_website?: string | null;
+    booking_mode?: string | null;
+    years_experience?: number | null;
+    accepts_online_sessions: boolean;
+    profile_photo_url?: string | null;
+    status: string;
+    trial_started_at?: string | null;
+    trial_ends_at?: string | null;
+    published_at?: string | null;
+    sports: Sport[];
+    services: CoachService[];
+};
+
+type ProfileForm = {
+    display_name: string;
+    slug: string;
+    headline: string;
+    bio: string;
+    location: string;
+    location_province_code: string;
+    location_province: string;
+    location_city_code: string;
+    location_city: string;
+    phone: string;
+    contact_messenger: string;
+    contact_whatsapp: string;
+    contact_facebook: string;
+    contact_instagram: string;
+    contact_website: string;
+    booking_mode: string;
+    years_experience: string;
+    accepts_online_sessions: boolean;
+    profile_photo: File | null;
+    sport_ids: number[];
+    services: CoachService[];
+    publish: boolean;
+    _method?: string;
+};
+
+export default function CoachProfilePage({ profile, sports, completionIssues }: { profile: CoachProfile; sports: Sport[]; completionIssues: string[] }) {
+    const initialServices = profile.services.length > 0 ? profile.services : [emptyService()];
+    const { data, setData, post, processing, errors, transform } = useForm<ProfileForm>({
+        display_name: profile.display_name ?? '',
+        slug: profile.slug ?? '',
+        headline: profile.headline ?? '',
+        bio: profile.bio ?? '',
+        location: profile.location ?? '',
+        location_province_code: profile.location_province_code ?? '',
+        location_province: profile.location_province ?? '',
+        location_city_code: profile.location_city_code ?? '',
+        location_city: profile.location_city ?? '',
+        phone: profile.phone ?? '',
+        contact_messenger: profile.contact_messenger ?? '',
+        contact_whatsapp: profile.contact_whatsapp ?? '',
+        contact_facebook: profile.contact_facebook ?? '',
+        contact_instagram: profile.contact_instagram ?? '',
+        contact_website: profile.contact_website ?? '',
+        booking_mode: profile.booking_mode ?? 'contact',
+        years_experience: profile.years_experience?.toString() ?? '',
+        accepts_online_sessions: profile.accepts_online_sessions ?? false,
+        profile_photo: null,
+        sport_ids: profile.sports.map((sport) => sport.id),
+        services: initialServices.map((service) => ({
+            id: service.id,
+            name: service.name ?? '',
+            description: service.description ?? '',
+            duration_minutes: service.duration_minutes ?? '',
+            price: service.price ?? '',
+            is_active: service.is_active ?? true,
+        })),
+        publish: profile.status === 'published',
+    });
+
+    const save = (publish: boolean) => {
+        transform((current) => ({ ...current, publish, _method: 'put' }));
+
+        post(route('coach.profile.update'), {
+            forceFormData: true,
+            preserveScroll: true,
+        });
+    };
+
+    const submit: FormEventHandler = (event) => {
+        event.preventDefault();
+        save(false);
+    };
+
+    const toggleSport = (sportId: number) => {
+        setData(
+            'sport_ids',
+            data.sport_ids.includes(sportId) ? data.sport_ids.filter((id) => id !== sportId) : [...data.sport_ids, sportId],
+        );
+    };
+
+    const updateService = (index: number, field: keyof CoachService, value: string | boolean) => {
+        setData(
+            'services',
+            data.services.map((service, serviceIndex) => (serviceIndex === index ? { ...service, [field]: value } : service)),
+        );
+    };
+
+    const removeService = (index: number) => {
+        const nextServices = data.services.filter((_, serviceIndex) => serviceIndex !== index);
+        setData('services', nextServices.length > 0 ? nextServices : [emptyService()]);
+    };
+
+    return (
+        <AppLayout breadcrumbs={breadcrumbs}>
+            <Head title="Coach Profile" />
+            <div className="flex h-full flex-1 flex-col gap-4 p-4">
+                <div className="border-sidebar-border/70 bg-background dark:border-sidebar-border rounded-lg border p-4">
+                    <div className="flex flex-col justify-between gap-3 md:flex-row md:items-start">
+                        <div>
+                            <div className="text-muted-foreground flex items-center gap-2 text-sm">
+                                <Dumbbell className="size-4" />
+                                Coach profile
+                            </div>
+                            <h1 className="text-foreground mt-1 text-2xl font-semibold tracking-normal">{profile.display_name}</h1>
+                            <p className="text-muted-foreground mt-2 max-w-2xl text-sm leading-6">{profile.headline ?? 'Draft profile'}</p>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <Badge variant="secondary" className="w-fit capitalize">
+                                {profile.status}
+                            </Badge>
+                            <Badge variant="outline">Trial ends {formatDate(profile.trial_ends_at)}</Badge>
+                        </div>
+                    </div>
+                </div>
+
+                <form className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]" onSubmit={submit}>
+                    <div className="flex flex-col gap-4">
+                        <section className="border-sidebar-border/70 bg-background dark:border-sidebar-border rounded-lg border p-4">
+                            <h2 className="text-base font-semibold">Profile Details</h2>
+                            <div className="mt-4 grid gap-4 md:grid-cols-2">
+                                <Field label="Display name" error={errors.display_name}>
+                                    <Input value={data.display_name} onChange={(event) => setData('display_name', event.target.value)} disabled={processing} />
+                                </Field>
+                                <Field label="Public slug" error={errors.slug}>
+                                    <Input value={data.slug} onChange={(event) => setData('slug', event.target.value)} disabled={processing} />
+                                </Field>
+                                <Field label="Headline" error={errors.headline} className="md:col-span-2">
+                                    <Input value={data.headline} onChange={(event) => setData('headline', event.target.value)} disabled={processing} maxLength={140} />
+                                </Field>
+                                <Field label="Location" error={errors.location}>
+                                    <LocationFields
+                                        value={data.location}
+                                        provinceCode={data.location_province_code}
+                                        cityCode={data.location_city_code}
+                                        onChange={(selection) => setData((current) => ({ ...current, ...selection }))}
+                                        disabled={processing}
+                                    />
+                                </Field>
+                                <Field label="Years experience" error={errors.years_experience}>
+                                    <Input
+                                        type="number"
+                                        min="0"
+                                        max="80"
+                                        value={data.years_experience}
+                                        onChange={(event) => setData('years_experience', event.target.value)}
+                                        disabled={processing}
+                                    />
+                                </Field>
+                                <Field label="Profile photo" error={errors.profile_photo}>
+                                    <label className="border-border flex h-10 cursor-pointer items-center gap-2 rounded-md border px-3 text-sm">
+                                        <Upload className="text-muted-foreground size-4" />
+                                        <span className="text-muted-foreground truncate">{data.profile_photo?.name ?? 'Choose image'}</span>
+                                        <input
+                                            type="file"
+                                            accept="image/jpeg,image/png,image/webp"
+                                            className="sr-only"
+                                            onChange={(event) => setData('profile_photo', event.target.files?.[0] ?? null)}
+                                            disabled={processing}
+                                        />
+                                    </label>
+                                </Field>
+                                <Field label="Bio" error={errors.bio} className="md:col-span-2">
+                                    <textarea
+                                        className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring min-h-32 w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                                        value={data.bio}
+                                        onChange={(event) => setData('bio', event.target.value)}
+                                        disabled={processing}
+                                    />
+                                </Field>
+                                <label className="border-border flex items-center gap-3 rounded-lg border p-3 text-sm md:col-span-2">
+                                    <Checkbox
+                                        checked={data.accepts_online_sessions}
+                                        onCheckedChange={(checked) => setData('accepts_online_sessions', checked === true)}
+                                        disabled={processing}
+                                    />
+                                    <span>Accepts online sessions</span>
+                                </label>
+                            </div>
+                        </section>
+
+                        <section className="border-sidebar-border/70 bg-background dark:border-sidebar-border rounded-lg border p-4">
+                            <h2 className="text-base font-semibold">How people reach you</h2>
+                            <p className="text-muted-foreground mt-1 text-sm">
+                                Choose whether visitors contact you directly or request sessions through the booking calendar.
+                            </p>
+
+                            <div className="mt-4 grid gap-3 md:grid-cols-2">
+                                <ModeCard
+                                    active={data.booking_mode === 'contact'}
+                                    title="Direct contact"
+                                    description="Show your phone, Messenger, and socials. No availability to maintain."
+                                    onSelect={() => setData('booking_mode', 'contact')}
+                                    disabled={processing}
+                                />
+                                <ModeCard
+                                    active={data.booking_mode === 'booking'}
+                                    title="Online booking"
+                                    description="Visitors pick a slot from your weekly availability and you get verified reviews."
+                                    onSelect={() => setData('booking_mode', 'booking')}
+                                    disabled={processing}
+                                />
+                            </div>
+                            <InputError message={errors.booking_mode} className="mt-3" />
+
+                            <div className="mt-4 grid gap-4 md:grid-cols-2">
+                                <Field label="Phone" error={errors.phone}>
+                                    <Input value={data.phone} onChange={(event) => setData('phone', event.target.value)} disabled={processing} placeholder="0917 000 0000" />
+                                </Field>
+                                <Field label="Messenger" error={errors.contact_messenger}>
+                                    <Input
+                                        value={data.contact_messenger}
+                                        onChange={(event) => setData('contact_messenger', event.target.value)}
+                                        disabled={processing}
+                                        placeholder="m.me/yourname or username"
+                                    />
+                                </Field>
+                                <Field label="WhatsApp / Viber" error={errors.contact_whatsapp}>
+                                    <Input
+                                        value={data.contact_whatsapp}
+                                        onChange={(event) => setData('contact_whatsapp', event.target.value)}
+                                        disabled={processing}
+                                        placeholder="+63 917 000 0000"
+                                    />
+                                </Field>
+                                <Field label="Facebook page" error={errors.contact_facebook}>
+                                    <Input
+                                        value={data.contact_facebook}
+                                        onChange={(event) => setData('contact_facebook', event.target.value)}
+                                        disabled={processing}
+                                        placeholder="https://facebook.com/..."
+                                    />
+                                </Field>
+                                <Field label="Instagram" error={errors.contact_instagram}>
+                                    <Input
+                                        value={data.contact_instagram}
+                                        onChange={(event) => setData('contact_instagram', event.target.value)}
+                                        disabled={processing}
+                                        placeholder="https://instagram.com/..."
+                                    />
+                                </Field>
+                                <Field label="Website" error={errors.contact_website}>
+                                    <Input
+                                        value={data.contact_website}
+                                        onChange={(event) => setData('contact_website', event.target.value)}
+                                        disabled={processing}
+                                        placeholder="https://..."
+                                    />
+                                </Field>
+                            </div>
+                        </section>
+
+                        <section className="border-sidebar-border/70 bg-background dark:border-sidebar-border rounded-lg border p-4">
+                            <div className="flex items-center justify-between gap-3">
+                                <h2 className="text-base font-semibold">Sports</h2>
+                                <Badge variant="outline">{data.sport_ids.length} selected</Badge>
+                            </div>
+                            <InputError message={errors.sport_ids} className="mt-3" />
+                            <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                                {sports.map((sport) => (
+                                    <label key={sport.id} className="border-border flex items-center gap-3 rounded-lg border p-3 text-sm">
+                                        <Checkbox checked={data.sport_ids.includes(sport.id)} onCheckedChange={() => toggleSport(sport.id)} disabled={processing} />
+                                        <span>{sport.name}</span>
+                                    </label>
+                                ))}
+                            </div>
+                        </section>
+
+                        <section className="border-sidebar-border/70 bg-background dark:border-sidebar-border rounded-lg border p-4">
+                            <div className="flex items-center justify-between gap-3">
+                                <h2 className="text-base font-semibold">Services</h2>
+                                <Button type="button" variant="outline" size="sm" onClick={() => setData('services', [...data.services, emptyService()])} disabled={processing}>
+                                    <Plus />
+                                    Add
+                                </Button>
+                            </div>
+                            <InputError message={errors.services} className="mt-3" />
+                            <div className="mt-4 flex flex-col gap-3">
+                                {data.services.map((service, index) => (
+                                    <div key={index} className="border-border rounded-lg border p-3">
+                                        <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_120px_120px_40px] md:items-start">
+                                            <Field label="Name" error={fieldError(errors, `services.${index}.name`)}>
+                                                <Input value={service.name} onChange={(event) => updateService(index, 'name', event.target.value)} disabled={processing} />
+                                            </Field>
+                                            <Field label="Minutes" error={fieldError(errors, `services.${index}.duration_minutes`)}>
+                                                <Input
+                                                    type="number"
+                                                    min="15"
+                                                    max="480"
+                                                    value={service.duration_minutes}
+                                                    onChange={(event) => updateService(index, 'duration_minutes', event.target.value)}
+                                                    disabled={processing}
+                                                />
+                                            </Field>
+                                            <Field label="Price" error={fieldError(errors, `services.${index}.price`)}>
+                                                <Input
+                                                    type="number"
+                                                    min="0"
+                                                    step="0.01"
+                                                    value={service.price}
+                                                    onChange={(event) => updateService(index, 'price', event.target.value)}
+                                                    disabled={processing}
+                                                />
+                                            </Field>
+                                            <Button type="button" variant="ghost" size="icon" className="mt-6" onClick={() => removeService(index)} disabled={processing}>
+                                                <Trash2 />
+                                            </Button>
+                                        </div>
+                                        <div className="mt-3 grid gap-3 md:grid-cols-[minmax(0,1fr)_180px] md:items-start">
+                                            <Field label="Description" error={fieldError(errors, `services.${index}.description`)}>
+                                                <Input
+                                                    value={service.description ?? ''}
+                                                    onChange={(event) => updateService(index, 'description', event.target.value)}
+                                                    disabled={processing}
+                                                />
+                                            </Field>
+                                            <label className="border-border mt-6 flex h-10 items-center gap-3 rounded-md border px-3 text-sm">
+                                                <Checkbox checked={service.is_active} onCheckedChange={(checked) => updateService(index, 'is_active', checked === true)} disabled={processing} />
+                                                <span>Active</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </section>
+                    </div>
+
+                    <aside className="flex flex-col gap-4">
+                        <section className="border-sidebar-border/70 bg-background dark:border-sidebar-border rounded-lg border p-4">
+                            <div className="text-muted-foreground flex items-center gap-2 text-sm">
+                                <CalendarDays className="size-4" />
+                                Trial access
+                            </div>
+                            <div className="mt-4 grid gap-3 text-sm">
+                                <DateRow label="Started" value={profile.trial_started_at} />
+                                <DateRow label="Ends" value={profile.trial_ends_at} />
+                            </div>
+                        </section>
+
+                        {profile.profile_photo_url && (
+                            <section className="border-sidebar-border/70 bg-background dark:border-sidebar-border overflow-hidden rounded-lg border">
+                                <img src={profile.profile_photo_url} alt={profile.display_name} className="aspect-video w-full object-cover" />
+                            </section>
+                        )}
+
+                        <section className="border-sidebar-border/70 bg-background dark:border-sidebar-border rounded-lg border p-4">
+                            <h2 className="text-base font-semibold">Publish Checklist</h2>
+                            <div className="mt-4 flex flex-col gap-2">
+                                {completionIssues.length > 0 ? (
+                                    completionIssues.map((issue) => (
+                                        <div key={issue} className="text-muted-foreground border-border rounded-md border px-3 py-2 text-sm">
+                                            {issue}
+                                        </div>
+                                    ))
+                                ) : (
+                                    <Badge variant="secondary" className="w-fit">
+                                        Ready to publish
+                                    </Badge>
+                                )}
+                            </div>
+                        </section>
+
+                        <section className="border-sidebar-border/70 bg-background dark:border-sidebar-border rounded-lg border p-4">
+                            <div className="grid gap-2">
+                                <Button type="submit" disabled={processing}>
+                                    <Save />
+                                    Save draft
+                                </Button>
+                                <Button type="button" variant="secondary" disabled={processing} onClick={() => save(true)}>
+                                    <Dumbbell />
+                                    Publish profile
+                                </Button>
+                            </div>
+                        </section>
+                    </aside>
+                </form>
+            </div>
+        </AppLayout>
+    );
+}
+
+function Field({ label, error, className, children }: { label: string; error?: string; className?: string; children: ReactNode }) {
+    return (
+        <div className={className ? `grid gap-2 ${className}` : 'grid gap-2'}>
+            <Label>{label}</Label>
+            {children}
+            <InputError message={error} />
+        </div>
+    );
+}
+
+function ModeCard({
+    active,
+    title,
+    description,
+    onSelect,
+    disabled,
+}: {
+    active: boolean;
+    title: string;
+    description: string;
+    onSelect: () => void;
+    disabled?: boolean;
+}) {
+    return (
+        <button
+            type="button"
+            onClick={onSelect}
+            disabled={disabled}
+            className={`rounded-lg border p-4 text-left transition-colors disabled:opacity-50 ${
+                active ? 'border-primary bg-primary/5' : 'border-border hover:bg-muted/50'
+            }`}
+        >
+            <div className="flex items-center gap-2">
+                <span className={`size-3 rounded-full border-2 ${active ? 'border-primary bg-primary' : 'border-muted-foreground'}`} />
+                <span className="font-medium">{title}</span>
+            </div>
+            <p className="text-muted-foreground mt-2 text-sm">{description}</p>
+        </button>
+    );
+}
+
+/**
+ * Cascading Province -> City/Municipality selects backed by the Philippine
+ * Location API (proxied through LocationController so the API key stays
+ * server-side). Falls back to a plain text input if the lookup endpoint
+ * comes back empty — e.g. the configured API key isn't provisioned yet —
+ * so the field never becomes unusable.
+ */
+function LocationFields({
+    value,
+    provinceCode,
+    cityCode,
+    onChange,
+    disabled,
+}: {
+    value: string;
+    provinceCode: string;
+    cityCode: string;
+    onChange: (selection: LocationSelection) => void;
+    disabled?: boolean;
+}) {
+    // Profiles saved before the pickers existed only have a free-text
+    // "City, Province" label; snapshot it so we can backfill the PSGC codes
+    // once the option lists load.
+    const [legacyValue] = useState(provinceCode ? '' : value);
+    const { provinces, cities, status, citiesLoading } = usePhilippineLocations(provinceCode);
+
+    useEffect(() => {
+        if (!legacyValue || provinceCode || provinces.length === 0) {
+            return;
+        }
+
+        const provincePart = legacyValue.split(',')[1]?.trim().toLowerCase();
+        const matched = provincePart ? provinces.find((province) => province.name.toLowerCase() === provincePart) : undefined;
+
+        if (matched) {
+            onChange({
+                location: legacyValue,
+                location_province_code: matched.code,
+                location_province: matched.name,
+                location_city_code: '',
+                location_city: '',
+            });
+        }
+    }, [legacyValue, provinceCode, provinces, onChange]);
+
+    useEffect(() => {
+        if (!legacyValue || cityCode || cities.length === 0) {
+            return;
+        }
+
+        const cityPart = legacyValue.split(',')[0]?.trim().toLowerCase();
+        const matchedCity = cityPart ? cities.find((city) => city.name.toLowerCase() === cityPart) : undefined;
+        const province = provinces.find((item) => item.code === provinceCode);
+
+        if (matchedCity && province) {
+            onChange(selectionFor(province, matchedCity));
+        }
+    }, [legacyValue, cityCode, cities, provinces, provinceCode, onChange]);
+
+    if (status === 'unavailable') {
+        return (
+            <div className="grid gap-1">
+                <Input
+                    value={value}
+                    onChange={(event) =>
+                        onChange({
+                            location: event.target.value,
+                            location_province_code: '',
+                            location_province: '',
+                            location_city_code: '',
+                            location_city: '',
+                        })
+                    }
+                    disabled={disabled}
+                    placeholder="e.g. Cebu City, Cebu"
+                />
+                <p className="text-muted-foreground text-xs">Location lookup is unavailable right now — enter your city and province manually.</p>
+            </div>
+        );
+    }
+
+    return (
+        <div className="grid grid-cols-2 gap-2">
+            <Select
+                value={provinceCode}
+                onValueChange={(code) => {
+                    const province = provinces.find((item) => item.code === code);
+
+                    onChange({
+                        location: '',
+                        location_province_code: code,
+                        location_province: province?.name ?? '',
+                        location_city_code: '',
+                        location_city: '',
+                    });
+                }}
+                disabled={disabled || status === 'loading'}
+            >
+                <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Province" />
+                </SelectTrigger>
+                <SelectContent>
+                    {provinces.map((province) => (
+                        <SelectItem key={province.code} value={province.code}>
+                            {province.name}
+                        </SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
+            <Select
+                value={cityCode}
+                onValueChange={(code) => {
+                    const province = provinces.find((item) => item.code === provinceCode);
+                    const city = cities.find((item) => item.code === code);
+
+                    if (province && city) {
+                        onChange(selectionFor(province, city));
+                    }
+                }}
+                disabled={disabled || !provinceCode || citiesLoading}
+            >
+                <SelectTrigger className="w-full">
+                    <SelectValue placeholder={citiesLoading ? 'Loading…' : 'City / Municipality'} />
+                </SelectTrigger>
+                <SelectContent>
+                    {cities.map((city) => (
+                        <SelectItem key={city.code} value={city.code}>
+                            {city.name}
+                        </SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
+        </div>
+    );
+}
+
+function selectionFor(province: LocationOption, city: LocationOption): LocationSelection {
+    return {
+        location: `${city.name}, ${province.name}`,
+        location_province_code: province.code,
+        location_province: province.name,
+        location_city_code: city.code,
+        location_city: city.name,
+    };
+}
+
+function DateRow({ label, value }: { label: string; value?: string | null }) {
+    return (
+        <div className="flex items-center justify-between gap-3">
+            <span className="text-muted-foreground">{label}</span>
+            <span className="text-foreground font-medium">{formatDate(value)}</span>
+        </div>
+    );
+}
+
+function emptyService(): CoachService {
+    return {
+        name: '',
+        description: '',
+        duration_minutes: '',
+        price: '',
+        is_active: true,
+    };
+}
+
+function fieldError(errors: Partial<Record<string, string>>, key: string) {
+    return errors[key];
+}
+
+function formatDate(value?: string | null) {
+    if (!value) {
+        return 'Not set';
+    }
+
+    return new Intl.DateTimeFormat(undefined, {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+    }).format(new Date(value));
+}
