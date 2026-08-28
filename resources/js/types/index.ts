@@ -62,6 +62,8 @@ export interface CoachProfile {
     headline?: string | null;
     bio?: string | null;
     status: string;
+    profile_photo_path?: string | null;
+    profile_photo_url?: string | null;
     trial_started_at?: string | null;
     trial_ends_at?: string | null;
     published_at?: string | null;

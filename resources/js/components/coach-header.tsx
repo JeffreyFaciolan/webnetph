@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { UserMenuContent } from '@/components/user-menu-content';
 import { useInitials } from '@/hooks/use-initials';
+import { userAvatarUrl } from '@/lib/user-avatar';
 import { cn } from '@/lib/utils';
 import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
@@ -52,7 +53,7 @@ export function CoachHeader() {
                             <DropdownMenuTrigger asChild>
                                 <Button variant="ghost" className="size-10 rounded-full p-1">
                                     <Avatar className="size-8 overflow-hidden rounded-full">
-                                        <AvatarImage src={user.avatar} alt={user.name} />
+                                        <AvatarImage src={userAvatarUrl(user)} alt={user.name} />
                                         <AvatarFallback className="bg-sidebar-primary text-sidebar-primary-foreground rounded-lg">
                                             {getInitials(user.name)}
                                         </AvatarFallback>
