@@ -200,44 +200,43 @@ export default function CoachShow({ branding, navPages, coach, acceptsBookings, 
                 )}
                 <SiteHeader branding={branding} navPages={navPages} />
 
-                <main className="mx-auto grid w-full max-w-7xl gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:px-8">
-                    <div className="grid gap-6">
-                        <section className="rounded-lg border border-neutral-200 bg-white p-4 sm:p-6 dark:border-neutral-800 dark:bg-neutral-900">
-                            <Button asChild variant="outline" size="sm">
-                                <Link href={route('coaches.index')} prefetch>
-                                    <ArrowLeft />
-                                    Coaches
-                                </Link>
-                            </Button>
+                {/* One centered column, front-to-back: who they are, what they
+                    offer, how to reach them, then social proof — rather than a
+                    hero banner beside a permanent booking sidebar. */}
+                <main className="mx-auto grid w-full max-w-4xl gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+                    <section className="rounded-lg border border-neutral-200 bg-white p-4 sm:p-6 dark:border-neutral-800 dark:bg-neutral-900">
+                        <Button asChild variant="outline" size="sm">
+                            <Link href={route('coaches.index')} prefetch>
+                                <ArrowLeft />
+                                Coaches
+                            </Link>
+                        </Button>
 
-                            <div className="mt-5 flex flex-col gap-5 sm:flex-row sm:items-start">
-                                {coach.profile_photo_url ? (
-                                    <img
-                                        src={coach.profile_photo_url}
-                                        alt={coach.display_name}
-                                        className="size-24 shrink-0 rounded-full object-cover ring-4 ring-white sm:size-32 dark:ring-neutral-900"
-                                    />
-                                ) : (
-                                    <div className="grid size-24 shrink-0 place-items-center rounded-full bg-neutral-100 ring-4 ring-white sm:size-32 dark:bg-neutral-800 dark:ring-neutral-900">
-                                        <UserRound className="size-10 text-neutral-400" />
-                                    </div>
-                                )}
-
-                                <div className="min-w-0">
-                                    <div className="flex flex-wrap gap-2">
-                                        {coach.sports.map((sport) => (
-                                            <Badge key={sport.id} variant="secondary">
-                                                <Dumbbell className="size-3" />
-                                                {sport.name}
-                                            </Badge>
-                                        ))}
-                                    </div>
-                                    <h1 className="mt-3 text-2xl font-semibold tracking-normal sm:text-3xl lg:text-4xl">{coach.display_name}</h1>
-                                    <p className="mt-3 max-w-3xl text-base leading-7 text-neutral-700 sm:text-lg sm:leading-8 dark:text-neutral-200">{coach.headline}</p>
+                        <div className="mt-6 flex flex-col items-center text-center">
+                            {coach.profile_photo_url ? (
+                                <img
+                                    src={coach.profile_photo_url}
+                                    alt={coach.display_name}
+                                    className="size-32 shrink-0 rounded-full object-cover ring-4 ring-white sm:size-40 dark:ring-neutral-900"
+                                />
+                            ) : (
+                                <div className="grid size-32 shrink-0 place-items-center rounded-full bg-neutral-100 ring-4 ring-white sm:size-40 dark:bg-neutral-800 dark:ring-neutral-900">
+                                    <UserRound className="size-12 text-neutral-400" />
                                 </div>
-                            </div>
+                            )}
 
-                            <div className="mt-6 flex flex-wrap gap-4 text-sm text-neutral-600 dark:text-neutral-300">
+                            <div className="mt-4 flex flex-wrap justify-center gap-2">
+                                {coach.sports.map((sport) => (
+                                    <Badge key={sport.id} variant="secondary">
+                                        <Dumbbell className="size-3" />
+                                        {sport.name}
+                                    </Badge>
+                                ))}
+                            </div>
+                            <h1 className="mt-4 text-2xl font-semibold tracking-normal sm:text-3xl lg:text-4xl">{coach.display_name}</h1>
+                            <p className="mt-3 max-w-xl text-base leading-7 text-neutral-700 sm:text-lg sm:leading-8 dark:text-neutral-200">{coach.headline}</p>
+
+                            <div className="mt-5 flex flex-wrap justify-center gap-4 text-sm text-neutral-600 dark:text-neutral-300">
                                 {reviewSummary.count > 0 && (
                                     <span className="inline-flex items-center gap-2">
                                         <Star className="size-4 fill-amber-400 text-amber-400" />
@@ -263,60 +262,44 @@ export default function CoachShow({ branding, navPages, coach, acceptsBookings, 
                                     </span>
                                 )}
                             </div>
-                            <div className="mt-8 grid gap-4 text-base leading-8 text-neutral-700 dark:text-neutral-300">
-                                {coach.bio
-                                    ?.split('\n')
-                                    .filter(Boolean)
-                                    .map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-                            </div>
-                        </section>
+                        </div>
 
-                        <section className="rounded-lg border border-neutral-200 bg-white p-4 sm:p-6 dark:border-neutral-800 dark:bg-neutral-900">
-                            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-                                <div>
-                                    <div className="flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-300">
-                                        <Star className="size-4 fill-amber-400 text-amber-400" />
-                                        Verified reviews
-                                    </div>
-                                    <h2 className="mt-1 text-xl font-semibold tracking-normal sm:text-2xl">What students say</h2>
-                                </div>
-                                {reviewSummary.count > 0 && <Badge variant="secondary">{reviewSummary.average} / 5 average</Badge>}
-                            </div>
+                        <div className="mx-auto mt-8 grid max-w-2xl gap-4 text-base leading-8 text-neutral-700 dark:text-neutral-300">
+                            {coach.bio
+                                ?.split('\n')
+                                .filter(Boolean)
+                                .map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+                        </div>
+                    </section>
 
-                            <div className="mt-5 grid gap-4">
-                                {coach.reviews.length === 0 && <p className="text-sm leading-6 text-neutral-600 dark:text-neutral-300">No approved reviews have been published yet.</p>}
-                                {coach.reviews.map((review) => (
-                                    <article key={review.id} className="rounded-lg border border-neutral-200 p-4 dark:border-neutral-800">
-                                        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
-                                            <div>
-                                                <div className="flex items-center gap-1 text-amber-500">{Array.from({ length: review.rating }).map((_, index) => <Star key={index} className="size-4 fill-current" />)}</div>
-                                                <h3 className="mt-2 font-semibold">{review.title || 'Verified review'}</h3>
-                                            </div>
-                                            <p className="text-sm text-neutral-500 dark:text-neutral-400">{formatDate(review.submitted_at)}</p>
+                    <section className="rounded-lg border border-neutral-200 bg-white p-4 sm:p-6 dark:border-neutral-800 dark:bg-neutral-900">
+                        <h2 className="text-xl font-semibold tracking-normal">Services</h2>
+                        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                            {coach.services.map((service) => (
+                                <div key={service.id} className="rounded-lg border border-neutral-200 p-4 dark:border-neutral-800">
+                                    <div className="flex items-start justify-between gap-3">
+                                        <div>
+                                            <h3 className="font-semibold">{service.name}</h3>
+                                            {service.description && <p className="mt-2 text-sm leading-6 text-neutral-600 dark:text-neutral-300">{service.description}</p>}
                                         </div>
-                                        <p className="mt-3 text-sm leading-6 text-neutral-700 dark:text-neutral-300">{review.body}</p>
-                                        <p className="mt-3 text-sm font-medium">{review.reviewer_name}</p>
-                                        {review.coach_service && <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">{review.coach_service.name}</p>}
-                                        {review.coach_reply && (
-                                            <div className="mt-4 rounded-lg bg-neutral-100 p-4 text-sm leading-6 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
-                                                <p className="font-medium text-neutral-950 dark:text-neutral-50">Reply from {coach.display_name}</p>
-                                                <p className="mt-1">{review.coach_reply}</p>
-                                            </div>
-                                        )}
-                                    </article>
-                                ))}
-                            </div>
-                        </section>
-                    </div>
+                                        <Badge variant="secondary">
+                                            <BadgeDollarSign className="size-3" />
+                                            {formatMoney(service.price)}
+                                        </Badge>
+                                    </div>
+                                    <p className="mt-3 inline-flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-300">
+                                        <Clock className="size-4" />
+                                        {service.duration_minutes} minutes
+                                    </p>
+                                </div>
+                            ))}
+                        </div>
+                    </section>
 
-                    {/* On mobile the booking/contact panel and other practical details
-                        appear before the bio and reviews, since that's the primary
-                        reason a visitor lands here; at lg+ it sits in its own column. */}
-                    <aside className="order-first flex flex-col gap-4 lg:order-none">
-                        {acceptsBookings ? (
-                            <section className="rounded-lg border border-neutral-200 bg-white p-4 sm:p-5 dark:border-neutral-800 dark:bg-neutral-900">
-                                <h2 className="text-xl font-semibold tracking-normal">Request a Booking</h2>
-                                <form className="mt-4 grid gap-4" onSubmit={submit}>
+                    {acceptsBookings ? (
+                        <section className="rounded-lg border border-neutral-200 bg-white p-4 sm:p-6 dark:border-neutral-800 dark:bg-neutral-900">
+                            <h2 className="text-xl font-semibold tracking-normal">Request a Booking</h2>
+                            <form className="mt-4 grid gap-4 sm:grid-cols-2" onSubmit={submit}>
                                 <div className="grid gap-2">
                                     <Label>Service</Label>
                                     <select
@@ -384,7 +367,7 @@ export default function CoachShow({ branding, navPages, coach, acceptsBookings, 
                                     <Input value={data.guest_phone} onChange={(event) => setData('guest_phone', event.target.value)} disabled={processing} />
                                     <InputError message={errors.guest_phone} />
                                 </div>
-                                <div className="grid gap-2">
+                                <div className="grid gap-2 sm:col-span-2">
                                     <Label>Notes</Label>
                                     <textarea
                                         className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring min-h-24 w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
@@ -394,65 +377,72 @@ export default function CoachShow({ branding, navPages, coach, acceptsBookings, 
                                     />
                                     <InputError message={errors.notes} />
                                 </div>
-                                <Button type="submit" disabled={processing || coach.services.length === 0 || !data.starts_at}>
+                                <Button type="submit" className="sm:col-span-2" disabled={processing || coach.services.length === 0 || !data.starts_at}>
                                     <Send />
                                     Send request
                                 </Button>
-                                </form>
-                            </section>
-                        ) : (
-                            <ContactPanel slug={coach.slug} channels={contactChannels} />
-                        )}
+                            </form>
+                        </section>
+                    ) : (
+                        <ContactPanel slug={coach.slug} channels={contactChannels} />
+                    )}
 
-                        {acceptsBookings && (
-                            <section className="rounded-lg border border-neutral-200 bg-white p-4 sm:p-5 dark:border-neutral-800 dark:bg-neutral-900">
-                                <h2 className="text-xl font-semibold tracking-normal">Availability</h2>
-                                <div className="mt-4 grid gap-2 text-sm text-neutral-600 dark:text-neutral-300">
-                                    {coach.availability.length > 0 ? (
-                                        coach.availability.map((availability) => (
-                                            <div key={availability.id} className="flex items-center justify-between gap-3 rounded-md border border-neutral-200 px-3 py-2 dark:border-neutral-800">
-                                                <span>{weekdayName(availability.weekday)}</span>
-                                                <span className="font-medium text-neutral-950 dark:text-neutral-50">
-                                                    {formatTime(availability.starts_at)} - {formatTime(availability.ends_at)}
-                                                </span>
-                                            </div>
-                                        ))
-                                    ) : (
-                                        <p>No public availability has been added yet.</p>
-                                    )}
-                                </div>
-                            </section>
-                        )}
-
-                        <section className="rounded-lg border border-neutral-200 bg-white p-4 sm:p-5 dark:border-neutral-800 dark:bg-neutral-900">
-                            <h2 className="text-xl font-semibold tracking-normal">Services</h2>
-                            <div className="mt-4 grid gap-3">
-                                {coach.services.map((service) => (
-                                    <div key={service.id} className="rounded-lg border border-neutral-200 p-4 dark:border-neutral-800">
-                                        <div className="flex items-start justify-between gap-3">
-                                            <div>
-                                                <h3 className="font-semibold">{service.name}</h3>
-                                                {service.description && <p className="mt-2 text-sm leading-6 text-neutral-600 dark:text-neutral-300">{service.description}</p>}
-                                            </div>
-                                            <Badge variant="secondary">
-                                                <BadgeDollarSign className="size-3" />
-                                                {formatMoney(service.price)}
-                                            </Badge>
+                    {acceptsBookings && (
+                        <section className="rounded-lg border border-neutral-200 bg-white p-4 sm:p-6 dark:border-neutral-800 dark:bg-neutral-900">
+                            <h2 className="text-xl font-semibold tracking-normal">Availability</h2>
+                            <div className="mt-4 grid gap-2 text-sm text-neutral-600 sm:grid-cols-2 dark:text-neutral-300">
+                                {coach.availability.length > 0 ? (
+                                    coach.availability.map((availability) => (
+                                        <div key={availability.id} className="flex items-center justify-between gap-3 rounded-md border border-neutral-200 px-3 py-2 dark:border-neutral-800">
+                                            <span>{weekdayName(availability.weekday)}</span>
+                                            <span className="font-medium text-neutral-950 dark:text-neutral-50">
+                                                {formatTime(availability.starts_at)} - {formatTime(availability.ends_at)}
+                                            </span>
                                         </div>
-                                        <p className="mt-3 inline-flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-300">
-                                            <Clock className="size-4" />
-                                            {service.duration_minutes} minutes
-                                        </p>
-                                    </div>
-                                ))}
+                                    ))
+                                ) : (
+                                    <p>No public availability has been added yet.</p>
+                                )}
                             </div>
                         </section>
+                    )}
 
-                        <section className="rounded-lg border border-neutral-200 bg-white p-4 sm:p-5 dark:border-neutral-800 dark:bg-neutral-900">
-                            <h2 className="text-xl font-semibold tracking-normal">Contact</h2>
-                            <div className="mt-4 grid gap-3 text-sm text-neutral-600 dark:text-neutral-300">{coach.location && <p>{coach.location}</p>}</div>
-                        </section>
-                    </aside>
+                    <section className="rounded-lg border border-neutral-200 bg-white p-4 sm:p-6 dark:border-neutral-800 dark:bg-neutral-900">
+                        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+                            <div>
+                                <div className="flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-300">
+                                    <Star className="size-4 fill-amber-400 text-amber-400" />
+                                    Verified reviews
+                                </div>
+                                <h2 className="mt-1 text-xl font-semibold tracking-normal sm:text-2xl">What students say</h2>
+                            </div>
+                            {reviewSummary.count > 0 && <Badge variant="secondary">{reviewSummary.average} / 5 average</Badge>}
+                        </div>
+
+                        <div className="mt-5 grid gap-4">
+                            {coach.reviews.length === 0 && <p className="text-sm leading-6 text-neutral-600 dark:text-neutral-300">No approved reviews have been published yet.</p>}
+                            {coach.reviews.map((review) => (
+                                <article key={review.id} className="rounded-lg border border-neutral-200 p-4 dark:border-neutral-800">
+                                    <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+                                        <div>
+                                            <div className="flex items-center gap-1 text-amber-500">{Array.from({ length: review.rating }).map((_, index) => <Star key={index} className="size-4 fill-current" />)}</div>
+                                            <h3 className="mt-2 font-semibold">{review.title || 'Verified review'}</h3>
+                                        </div>
+                                        <p className="text-sm text-neutral-500 dark:text-neutral-400">{formatDate(review.submitted_at)}</p>
+                                    </div>
+                                    <p className="mt-3 text-sm leading-6 text-neutral-700 dark:text-neutral-300">{review.body}</p>
+                                    <p className="mt-3 text-sm font-medium">{review.reviewer_name}</p>
+                                    {review.coach_service && <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">{review.coach_service.name}</p>}
+                                    {review.coach_reply && (
+                                        <div className="mt-4 rounded-lg bg-neutral-100 p-4 text-sm leading-6 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
+                                            <p className="font-medium text-neutral-950 dark:text-neutral-50">Reply from {coach.display_name}</p>
+                                            <p className="mt-1">{review.coach_reply}</p>
+                                        </div>
+                                    )}
+                                </article>
+                            ))}
+                        </div>
+                    </section>
                 </main>
 
                 <SiteFooter branding={branding} navPages={navPages} />
@@ -503,7 +493,7 @@ function ContactPanel({ slug, channels }: { slug: string; channels: ContactChann
     };
 
     return (
-        <section className="rounded-lg border border-neutral-200 bg-white p-4 sm:p-5 dark:border-neutral-800 dark:bg-neutral-900">
+        <section className="rounded-lg border border-neutral-200 bg-white p-4 sm:p-6 dark:border-neutral-800 dark:bg-neutral-900">
             <h2 className="text-xl font-semibold tracking-normal">Contact this coach</h2>
             <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-300">
                 This coach arranges sessions directly. Reach out and mention you found them here.
@@ -512,7 +502,7 @@ function ContactPanel({ slug, channels }: { slug: string; channels: ContactChann
             {channels.length === 0 ? (
                 <p className="mt-4 text-sm text-neutral-500">No contact details have been published yet.</p>
             ) : revealed ? (
-                <div className="mt-4 grid gap-2">
+                <div className="mt-4 grid gap-2 sm:grid-cols-2">
                     {channels.map((channel, index) => (
                         <a
                             key={`${channel.type}-${index}`}
