@@ -20,6 +20,7 @@ use App\Http\Controllers\GuestBookingController;
 use App\Http\Controllers\GuestReviewController;
 use App\Http\Controllers\LocationController;
 use App\Http\Controllers\PaymentProofController;
+use App\Http\Controllers\PlatformInquiryController;
 use App\Http\Controllers\PublicBookingController;
 use App\Http\Controllers\PublicCoachController;
 use App\Http\Controllers\PublicContentPageController;
@@ -41,6 +42,8 @@ Route::get('uploaded-assets/{path}', function (string $path): BinaryFileResponse
 
 Route::get('/', [WelcomeController::class, 'index'])->name('home');
 Route::get('coaches', [PublicCoachController::class, 'index'])->name('coaches.index');
+Route::post('inquiries', [PlatformInquiryController::class, 'store'])->name('inquiries.store')
+    ->middleware('throttle:10,1');
 Route::get('reviews/{token}', [GuestReviewController::class, 'show'])->name('reviews.show');
 Route::post('reviews/{token}', [GuestReviewController::class, 'store'])->name('reviews.store')
     ->middleware('throttle:10,1');
