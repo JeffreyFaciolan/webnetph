@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\CoachProfile;
 use App\Models\CoachProfileDailyStat;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 
 /**
@@ -62,12 +63,48 @@ class ProfileAnalytics
             return;
         }
 
-        $stat = CoachProfileDailyStat::query()->firstOrCreate([
-            'coach_profile_id' => $profile->id,
-            'date' => now()->toDateString(),
-        ]);
-
+        $stat = $this->findOrCreateTodaysStat($profile);
         $stat->increment($column);
+    }
+
+    /**
+     * firstOrCreate() can't be used here: the `date` column is cast as
+     * 'date', but Eloquent still serializes it with a time component
+     * ('Y-m-d 00:00:00') on insert, while a plain 'Y-m-d' string passed to
+     * where() is compared as-is — so a second call for the same coach/day
+     * never finds the row firstOrCreate just inserted, and tries (and
+     * fails) to insert it again. whereDate() compares only the date part
+     * and sidesteps that mismatch; the try/catch below is for the
+     * separate, genuine case of two overlapping requests both losing that
+     * lookup and racing to insert.
+     */
+    private function findOrCreateTodaysStat(CoachProfile $profile): CoachProfileDailyStat
+    {
+        $today = now()->toDateString();
+
+        $find = fn () => CoachProfileDailyStat::query()
+            ->where('coach_profile_id', $profile->id)
+            ->whereDate('date', $today)
+            ->first();
+
+        $stat = $find();
+
+        if ($stat) {
+            return $stat;
+        }
+
+        try {
+            return CoachProfileDailyStat::query()->create([
+                'coach_profile_id' => $profile->id,
+                'date' => $today,
+            ]);
+        } catch (QueryException $exception) {
+            if ($exception->getCode() !== '23000') {
+                throw $exception;
+            }
+
+            return $find() ?? throw $exception;
+        }
     }
 
     /**

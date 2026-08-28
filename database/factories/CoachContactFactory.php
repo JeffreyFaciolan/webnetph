@@ -24,6 +24,7 @@ class CoachContactFactory extends Factory
             'label' => null,
             'value' => fake()->phoneNumber(),
             'sort_order' => 0,
+            'is_visible' => true,
         ];
     }
 }

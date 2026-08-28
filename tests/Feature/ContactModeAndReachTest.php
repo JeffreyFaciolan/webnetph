@@ -77,6 +77,28 @@ it('counts a profile view once per visitor per day', function () {
     expect($stat->views)->toBe(1);
 });
 
+it('records a view and a contact reveal for the same coach on the same day without colliding', function () {
+    // Regression test: the `date` column is cast as 'date', but Eloquent
+    // still writes it with a time component, so a naive
+    // firstOrCreate(['date' => Y-m-d]) never finds the row it just
+    // inserted and throws trying to insert it again — see
+    // ProfileAnalytics::findOrCreateTodaysStat().
+    $this->withoutVite();
+
+    $profile = contactCoachProfile();
+
+    $this->get(route('coaches.show', $profile->slug))->assertOk();
+    $this->postJson(route('coaches.contact', $profile->slug))->assertOk();
+
+    $stat = CoachProfileDailyStat::query()
+        ->where('coach_profile_id', $profile->id)
+        ->whereDate('date', now()->toDateString())
+        ->first();
+
+    expect($stat->views)->toBe(1)
+        ->and($stat->contact_reveals)->toBe(1);
+});
+
 it('counts contact reveals and returns the channels', function () {
     $profile = contactCoachProfile();
 
@@ -136,6 +158,42 @@ it('requires a contact method before publishing a contact-only profile', functio
             'bio' => 'A bio long enough to pass validation.',
             'location' => 'Cebu City, Cebu',
             'booking_mode' => 'contact',
+            'sport_ids' => [],
+            'services' => [],
+            'publish' => true,
+        ])
+        ->assertSessionHasErrors('contacts');
+});
+
+it('hides a contact marked not visible from the public profile and contact reveal', function () {
+    $profile = contactCoachProfile();
+    $profile->contacts()->create(['type' => 'whatsapp', 'value' => '0917 999 9999', 'sort_order' => 2, 'is_visible' => false]);
+
+    $this->withoutVite()
+        ->get(route('coaches.show', $profile->slug))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->has('contactChannels', 2));
+
+    $this->postJson(route('coaches.contact', $profile->slug))
+        ->assertOk()
+        ->assertJsonCount(2, 'data');
+});
+
+it('a contact-only profile cannot publish when its only contact is hidden', function () {
+    $coach = User::factory()->coach()->create();
+    CoachProfile::factory()->for($coach)->create(['booking_mode' => BookingMode::Contact]);
+
+    $this->actingAs($coach)
+        ->put(route('coach.profile.update'), [
+            'display_name' => 'Hidden Contact Coach',
+            'slug' => 'hidden-contact-coach',
+            'headline' => 'Coach with a hidden contact',
+            'bio' => 'A bio long enough to pass validation.',
+            'location' => 'Cebu City, Cebu',
+            'booking_mode' => 'contact',
+            'contacts' => [
+                ['type' => 'phone', 'value' => '0917 000 0000', 'is_visible' => false],
+            ],
             'sport_ids' => [],
             'services' => [],
             'publish' => true,

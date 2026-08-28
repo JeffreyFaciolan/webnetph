@@ -118,11 +118,17 @@ class CoachProfile extends Model
     }
 
     /**
+     * The contact methods visible to the public — what shows on the profile
+     * page and gates the "has a way to be contacted" publish check. A coach
+     * can save a contact without publishing it (is_visible: false), so
+     * hidden rows never reach either of those.
+     *
      * @return array<int, array{type: string, label: string, value: string}>
      */
     public function contactChannels(): array
     {
         return $this->contacts()
+            ->visible()
             ->get()
             ->filter(fn (CoachContact $contact): bool => filled($contact->value))
             ->map(fn (CoachContact $contact): array => [

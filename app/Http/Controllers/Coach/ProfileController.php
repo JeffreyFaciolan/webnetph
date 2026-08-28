@@ -29,7 +29,7 @@ class ProfileController extends Controller
             ->with([
                 'sports:id,name,slug',
                 'services:id,coach_profile_id,name,description,duration_minutes,price,is_active,sort_order',
-                'contacts:id,coach_profile_id,type,label,value,sort_order',
+                'contacts:id,coach_profile_id,type,label,value,sort_order,is_visible',
             ])
             ->firstOrFail();
 
@@ -121,6 +121,7 @@ class ProfileController extends Controller
                         'label' => $contact['type'] === CoachContact::TYPE_OTHER ? ($contact['label'] ?? null) : null,
                         'value' => $contact['value'],
                         'sort_order' => $index,
+                        'is_visible' => (bool) ($contact['is_visible'] ?? true),
                     ]);
                 });
 

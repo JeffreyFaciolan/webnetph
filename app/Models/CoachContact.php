@@ -49,6 +49,11 @@ class CoachContact extends Model
         'label',
         'value',
         'sort_order',
+        'is_visible',
+    ];
+
+    protected $attributes = [
+        'is_visible' => true,
     ];
 
     /**
@@ -58,6 +63,7 @@ class CoachContact extends Model
     {
         return [
             'sort_order' => 'integer',
+            'is_visible' => 'boolean',
         ];
     }
 
@@ -69,6 +75,11 @@ class CoachContact extends Model
     public function scopeOrdered(Builder $query): Builder
     {
         return $query->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function scopeVisible(Builder $query): Builder
+    {
+        return $query->where('is_visible', true);
     }
 
     /**

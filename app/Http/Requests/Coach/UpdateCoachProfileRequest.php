@@ -46,6 +46,7 @@ class UpdateCoachProfileRequest extends FormRequest
             // Blank rows (a type picked but nothing typed yet) are dropped
             // on save rather than rejected — see ProfileController::update().
             'contacts.*.value' => ['nullable', 'string', 'max:255'],
+            'contacts.*.is_visible' => ['boolean'],
             'booking_mode' => ['required', Rule::enum(BookingMode::class)],
             'years_experience' => ['nullable', 'integer', 'min:0', 'max:80'],
             'accepts_online_sessions' => ['boolean'],
@@ -115,10 +116,13 @@ class UpdateCoachProfileRequest extends FormRequest
                     $validator->errors()->add('services', 'Add at least one active service before publishing.');
                 }
 
-                $hasContactChannel = collect($this->input('contacts', []))->contains(fn (array $contact): bool => filled($contact['value'] ?? null));
+                // A hidden contact is saved but not shown to visitors, so it
+                // doesn't count toward "visitors can actually reach you".
+                $hasContactChannel = collect($this->input('contacts', []))->contains(fn (array $contact): bool => filled($contact['value'] ?? null)
+                    && filter_var($contact['is_visible'] ?? true, FILTER_VALIDATE_BOOLEAN));
 
                 if ($this->input('booking_mode') === BookingMode::Contact->value && ! $hasContactChannel) {
-                    $validator->errors()->add('contacts', 'Add at least one contact method before publishing a contact-only profile.');
+                    $validator->errors()->add('contacts', 'Add at least one visible contact method before publishing a contact-only profile.');
                 }
 
                 if (! $this->user()?->coachProfile?->hasActiveAccess()) {

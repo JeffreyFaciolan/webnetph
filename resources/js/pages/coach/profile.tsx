@@ -8,9 +8,10 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { usePhilippineLocations, type LocationOption } from '@/hooks/use-philippine-locations';
 import AppLayout from '@/layouts/app-layout';
+import { cn } from '@/lib/utils';
 import { type BreadcrumbItem } from '@/types';
 import { Head, useForm } from '@inertiajs/react';
-import { CalendarDays, Download, Dumbbell, ExternalLink, Plus, QrCode, Save, Trash2, Upload } from 'lucide-react';
+import { CalendarDays, Download, Dumbbell, ExternalLink, Eye, EyeOff, Plus, QrCode, Save, Trash2, Upload } from 'lucide-react';
 import { toDataURL } from 'qrcode';
 import { FormEventHandler, ReactNode, useEffect, useState } from 'react';
 
@@ -55,6 +56,7 @@ type CoachContact = {
     type: CoachContactType;
     label?: string | null;
     value: string;
+    is_visible: boolean;
 };
 
 const CONTACT_TYPES: { value: CoachContactType; label: string; placeholder: string }[] = [
@@ -143,6 +145,7 @@ function CoachProfilePage({ profile, sports, completionIssues }: { profile: Coac
             type: contact.type,
             label: contact.label ?? '',
             value: contact.value ?? '',
+            is_visible: contact.is_visible ?? true,
         })),
         publish: profile.status === 'published',
     });
@@ -177,7 +180,7 @@ function CoachProfilePage({ profile, sports, completionIssues }: { profile: Coac
         setData('services', nextServices.length > 0 ? nextServices : [emptyService()]);
     };
 
-    const updateContact = (index: number, field: keyof CoachContact, value: string) => {
+    const updateContact = (index: number, field: keyof CoachContact, value: string | boolean) => {
         setData(
             'contacts',
             data.contacts.map((contact, contactIndex) => (contactIndex === index ? { ...contact, [field]: value } : contact)),
@@ -341,8 +344,8 @@ function CoachProfilePage({ profile, sports, completionIssues }: { profile: Coac
                                     const typeOption = CONTACT_TYPES.find((option) => option.value === contact.type);
 
                                     return (
-                                        <div key={index} className="border-border rounded-lg border p-3">
-                                            <div className="grid gap-3 md:grid-cols-[200px_minmax(0,1fr)_40px] md:items-start">
+                                        <div key={index} className={cn('border-border rounded-lg border p-3', !contact.is_visible && 'bg-muted/40')}>
+                                            <div className="grid gap-3 md:grid-cols-[200px_minmax(0,1fr)_40px_40px] md:items-start">
                                                 <Field label="Type">
                                                     <Select
                                                         value={contact.type}
@@ -374,12 +377,31 @@ function CoachProfilePage({ profile, sports, completionIssues }: { profile: Coac
                                                     variant="ghost"
                                                     size="icon"
                                                     className="mt-6"
+                                                    onClick={() => updateContact(index, 'is_visible', !contact.is_visible)}
+                                                    disabled={processing}
+                                                    title={
+                                                        contact.is_visible
+                                                            ? 'Visible to visitors — click to hide'
+                                                            : 'Hidden from visitors — click to show'
+                                                    }
+                                                >
+                                                    {contact.is_visible ? <Eye /> : <EyeOff />}
+                                                    <span className="sr-only">{contact.is_visible ? 'Hide from visitors' : 'Show to visitors'}</span>
+                                                </Button>
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    className="mt-6"
                                                     onClick={() => removeContact(index)}
                                                     disabled={processing}
                                                 >
                                                     <Trash2 />
                                                 </Button>
                                             </div>
+                                            {!contact.is_visible && (
+                                                <p className="text-muted-foreground mt-2 text-xs">Saved, but hidden from visitors.</p>
+                                            )}
                                             {contact.type === 'other' && (
                                                 <div className="mt-3">
                                                     <Field label="Custom label" error={fieldError(errors, `contacts.${index}.label`)}>
@@ -848,6 +870,7 @@ function emptyContact(): CoachContact {
         type: 'phone',
         label: '',
         value: '',
+        is_visible: true,
     };
 }
 
