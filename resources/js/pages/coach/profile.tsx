@@ -2,6 +2,7 @@ import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -9,8 +10,9 @@ import AppLayout from '@/layouts/app-layout';
 import { usePhilippineLocations, type LocationOption } from '@/hooks/use-philippine-locations';
 import { type BreadcrumbItem } from '@/types';
 import { Head, useForm } from '@inertiajs/react';
-import { CalendarDays, Dumbbell, Plus, Save, Trash2, Upload } from 'lucide-react';
+import { CalendarDays, Download, Dumbbell, ExternalLink, Plus, QrCode, Save, Trash2, Upload } from 'lucide-react';
 import { FormEventHandler, ReactNode, useEffect, useState } from 'react';
+import { toDataURL } from 'qrcode';
 
 type LocationSelection = {
     location: string;
@@ -204,11 +206,14 @@ export default function CoachProfilePage({ profile, sports, completionIssues }: 
                             <h1 className="text-foreground mt-1 text-2xl font-semibold tracking-normal">{profile.display_name}</h1>
                             <p className="text-muted-foreground mt-2 max-w-2xl text-sm leading-6">{profile.headline ?? 'Draft profile'}</p>
                         </div>
-                        <div className="flex flex-wrap items-center gap-2">
-                            <Badge variant="secondary" className="w-fit capitalize">
-                                {profile.status}
-                            </Badge>
-                            <Badge variant="outline">Trial ends {formatDate(profile.trial_ends_at)}</Badge>
+                        <div className="flex flex-col items-start gap-2 md:items-end">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <Badge variant="secondary" className="w-fit capitalize">
+                                    {profile.status}
+                                </Badge>
+                                <Badge variant="outline">Trial ends {formatDate(profile.trial_ends_at)}</Badge>
+                            </div>
+                            <PublicPageActions profile={profile} />
                         </div>
                     </div>
                 </div>
@@ -497,6 +502,81 @@ export default function CoachProfilePage({ profile, sports, completionIssues }: 
                 </form>
             </div>
         </AppLayout>
+    );
+}
+
+/**
+ * "Preview" always opens coach.profile.preview rather than the real public
+ * URL, since that route renders the same page regardless of publish status
+ * — the public coaches.show route 404s on anything still in draft.
+ */
+function PublicPageActions({ profile }: { profile: CoachProfile }) {
+    const publicUrl = profile.slug ? route('coaches.show', profile.slug) : null;
+    const [qrOpen, setQrOpen] = useState(false);
+    const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (!qrOpen || !publicUrl) {
+            return;
+        }
+
+        let cancelled = false;
+        setQrDataUrl(null);
+
+        toDataURL(publicUrl, { width: 320, margin: 2 })
+            .then((dataUrl) => {
+                if (!cancelled) {
+                    setQrDataUrl(dataUrl);
+                }
+            })
+            .catch(() => undefined);
+
+        return () => {
+            cancelled = true;
+        };
+    }, [qrOpen, publicUrl]);
+
+    return (
+        <div className="flex flex-wrap items-center gap-2">
+            <Button asChild variant="outline" size="sm" disabled={!profile.slug}>
+                <a href={route('coach.profile.preview')} target="_blank" rel="noreferrer">
+                    <ExternalLink />
+                    Preview public page
+                </a>
+            </Button>
+            <Dialog open={qrOpen} onOpenChange={setQrOpen}>
+                <DialogTrigger asChild>
+                    <Button type="button" variant="outline" size="sm" disabled={!publicUrl}>
+                        <QrCode />
+                        Generate QR
+                    </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-sm">
+                    <DialogHeader>
+                        <DialogTitle>Your public profile QR code</DialogTitle>
+                        <DialogDescription>Scan this to open your public coaching profile directly — handy for flyers, business cards, or gym signage.</DialogDescription>
+                    </DialogHeader>
+                    <div className="flex flex-col items-center gap-3">
+                        {qrDataUrl ? (
+                            <img src={qrDataUrl} alt="QR code linking to your public profile" className="border-border size-64 rounded-lg border" />
+                        ) : (
+                            <div className="border-border text-muted-foreground flex size-64 items-center justify-center rounded-lg border text-sm">Generating…</div>
+                        )}
+                        {publicUrl && <p className="text-muted-foreground text-center text-xs break-all">{publicUrl}</p>}
+                    </div>
+                    <DialogFooter>
+                        {qrDataUrl && (
+                            <Button asChild variant="secondary">
+                                <a href={qrDataUrl} download={`${profile.slug ?? 'coach'}-qr-code.png`}>
+                                    <Download />
+                                    Download PNG
+                                </a>
+                            </Button>
+                        )}
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+        </div>
     );
 }
 

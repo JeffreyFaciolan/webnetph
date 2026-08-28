@@ -60,6 +60,7 @@ Route::middleware(['auth'])->group(function () {
     Route::prefix('coach')->name('coach.')->middleware(['verified', 'coach'])->group(function () {
         Route::get('profile', [CoachProfileController::class, 'edit'])->name('profile.edit');
         Route::put('profile', [CoachProfileController::class, 'update'])->name('profile.update');
+        Route::get('profile/preview', [CoachProfileController::class, 'preview'])->name('profile.preview');
         Route::get('availability', [CoachAvailabilityController::class, 'edit'])->name('availability.edit');
         Route::put('availability', [CoachAvailabilityController::class, 'update'])->name('availability.update');
         Route::get('bookings', [CoachBookingController::class, 'index'])->name('bookings.index');

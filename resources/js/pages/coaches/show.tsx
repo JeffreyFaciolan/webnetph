@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { usePlatformFormat } from '@/lib/platform-format';
 import { type ContentPage, type SiteBranding } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { ArrowLeft, BadgeDollarSign, CalendarDays, Clock, Dumbbell, Globe, MapPin, MessageCircle, Monitor, Phone, Send, Star, UserRound } from 'lucide-react';
+import { ArrowLeft, BadgeDollarSign, CalendarDays, Clock, Dumbbell, Eye, Globe, MapPin, MessageCircle, Monitor, Phone, Send, Star, UserRound } from 'lucide-react';
 import { FormEventHandler, useEffect, useMemo, useState } from 'react';
 
 type ContactChannel = {
@@ -101,9 +101,10 @@ type ShowProps = {
         count: number;
         average: number;
     };
+    preview?: boolean;
 };
 
-export default function CoachShow({ branding, navPages, coach, acceptsBookings, contactChannels, openDays, reviewSummary }: ShowProps) {
+export default function CoachShow({ branding, navPages, coach, acceptsBookings, contactChannels, openDays, reviewSummary, preview = false }: ShowProps) {
     const firstService = coach.services[0];
     const { formatMoney } = usePlatformFormat();
     const [days, setDays] = useState<OpenDay[]>(openDays);
@@ -186,6 +187,15 @@ export default function CoachShow({ branding, navPages, coach, acceptsBookings, 
                 {coach.profile_photo_url && <meta property="og:image" content={coach.profile_photo_url} />}
             </Head>
             <div className="min-h-screen bg-neutral-50 text-neutral-950 dark:bg-neutral-950 dark:text-neutral-50">
+                {preview && (
+                    <div className="sticky top-0 z-40 flex flex-wrap items-center justify-center gap-2 bg-amber-500 px-4 py-2 text-center text-sm font-medium text-amber-950">
+                        <Eye className="size-4" />
+                        Preview mode — this is how your public profile looks{coach.published_at ? '' : ' once published'}.
+                        <Link href={route('coach.profile.edit')} className="underline underline-offset-2">
+                            Back to editor
+                        </Link>
+                    </div>
+                )}
                 <SiteHeader branding={branding} navPages={navPages} />
 
                 <main className="mx-auto grid w-full max-w-7xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:px-8">

@@ -8,6 +8,7 @@ use App\Models\ContentPage;
 use App\Models\SiteBranding;
 use App\Models\Sport;
 use App\Services\AvailabilityService;
+use App\Services\CoachProfilePresenter;
 use App\Services\PhilippineLocationService;
 use App\Services\ProfileAnalytics;
 use Illuminate\Database\Eloquent\Builder;
@@ -22,6 +23,7 @@ class PublicCoachController extends Controller
         private readonly PhilippineLocationService $locations,
         private readonly AvailabilityService $availability,
         private readonly ProfileAnalytics $analytics,
+        private readonly CoachProfilePresenter $presenter,
     ) {}
 
     public function index(PublicCoachDirectoryRequest $request): Response
@@ -136,44 +138,6 @@ class PublicCoachController extends Controller
         $coach = CoachProfile::query()
             ->publiclyVisible()
             ->where('slug', $slug)
-            ->with([
-                'sports:id,name,slug',
-                'services' => fn ($query) => $query->active()->ordered()->select([
-                    'id',
-                    'coach_profile_id',
-                    'name',
-                    'description',
-                    'duration_minutes',
-                    'price',
-                    'is_active',
-                    'sort_order',
-                ]),
-                'availability' => fn ($query) => $query->active()->ordered()->select([
-                    'id',
-                    'coach_profile_id',
-                    'weekday',
-                    'starts_at',
-                    'ends_at',
-                    'slot_interval_minutes',
-                    'is_active',
-                ]),
-                'reviews' => fn ($query) => $query->approved()
-                    ->with('coachService:id,name')
-                    ->latest('submitted_at')
-                    ->limit(6)
-                    ->select([
-                        'id',
-                        'coach_profile_id',
-                        'coach_service_id',
-                        'reviewer_name',
-                        'rating',
-                        'title',
-                        'body',
-                        'submitted_at',
-                        'coach_reply',
-                        'coach_replied_at',
-                    ]),
-            ])
             ->firstOrFail([
                 'id',
                 'user_id',
@@ -189,24 +153,9 @@ class PublicCoachController extends Controller
                 'published_at',
             ]);
 
-        $approvedReviews = $coach->reviews()->approved();
-        $firstService = $coach->services->first();
-        $acceptsBookings = $coach->acceptsBookings();
-
         $this->analytics->recordView($coach, $request);
 
-        return Inertia::render('coaches/show', [
-            'branding' => SiteBranding::current(),
-            'navPages' => $this->navPages(),
-            'coach' => $coach,
-            'acceptsBookings' => $acceptsBookings,
-            'contactChannels' => $coach->contactChannels(),
-            'openDays' => $acceptsBookings && $firstService ? $this->availability->openDays($coach, $firstService) : [],
-            'reviewSummary' => [
-                'count' => (clone $approvedReviews)->count(),
-                'average' => round((float) (clone $approvedReviews)->avg('rating'), 1),
-            ],
-        ]);
+        return $this->presenter->render($coach);
     }
 
     public function trackContact(Request $request, string $slug): JsonResponse

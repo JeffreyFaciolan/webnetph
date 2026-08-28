@@ -8,6 +8,7 @@ use App\Http\Requests\Coach\UpdateCoachProfileRequest;
 use App\Models\CoachContact;
 use App\Models\CoachProfile;
 use App\Models\Sport;
+use App\Services\CoachProfilePresenter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -19,6 +20,8 @@ use Inertia\Response;
 
 class ProfileController extends Controller
 {
+    public function __construct(private readonly CoachProfilePresenter $presenter) {}
+
     public function edit(Request $request): Response
     {
         $profile = $request->user()
@@ -37,6 +40,20 @@ class ProfileController extends Controller
             'sports' => Sport::query()->active()->ordered()->get(['id', 'name', 'slug']),
             'completionIssues' => $profile->publishBlockingIssues(),
         ]);
+    }
+
+    /**
+     * Renders the same public-facing page a visitor would see, sourced from
+     * the coach's own profile regardless of publish status — unlike the real
+     * public route, which 404s on anything not yet published.
+     */
+    public function preview(Request $request): Response
+    {
+        $profile = $request->user()->coachProfile()->firstOrFail();
+
+        Gate::authorize('update', $profile);
+
+        return $this->presenter->render($profile, preview: true);
     }
 
     public function update(UpdateCoachProfileRequest $request): RedirectResponse
