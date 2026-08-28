@@ -24,7 +24,7 @@ class PlatformSettings
     public function defaults(): array
     {
         return [
-            AppSetting::KEY_INQUIRY_ADMIN_EMAIL => config('mail.inquiries.admin_address'),
+            AppSetting::KEY_ADMIN_ALERT_EMAIL => config('mail.admin_address'),
             AppSetting::KEY_CURRENCY => 'PHP',
             AppSetting::KEY_LOCALE => 'en-PH',
             AppSetting::KEY_TIMEZONE => 'Asia/Manila',
@@ -62,16 +62,11 @@ class PlatformSettings
     }
 
     /**
-     * Recipient for inbound inquiry and payment-review alerts.
+     * Recipient for payment-review and other operational alerts.
      */
     public function adminEmail(): ?string
     {
-        return $this->raw(AppSetting::KEY_INQUIRY_ADMIN_EMAIL);
-    }
-
-    public function inquiryAdminEmail(): ?string
-    {
-        return $this->adminEmail();
+        return $this->raw(AppSetting::KEY_ADMIN_ALERT_EMAIL);
     }
 
     public function bookingMinNoticeHours(): int

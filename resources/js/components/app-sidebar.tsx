@@ -11,8 +11,6 @@ import {
     Dumbbell,
     FileText,
     Folder,
-    GraduationCap,
-    Inbox,
     Landmark,
     LayoutGrid,
     Palette,
@@ -115,24 +113,6 @@ export function AppSidebar() {
                       title: 'Access',
                       url: route('admin.access.index'),
                       icon: ShieldCheck,
-                  },
-              ]
-            : []),
-        ...(hasModule('ojt-programs')
-            ? [
-                  {
-                      title: 'OJT Programs',
-                      url: route('admin.programs.index'),
-                      icon: GraduationCap,
-                  },
-              ]
-            : []),
-        ...(hasModule('inquiries')
-            ? [
-                  {
-                      title: 'Inquiries',
-                      url: route('admin.inquiries.index'),
-                      icon: Inbox,
                   },
               ]
             : []),

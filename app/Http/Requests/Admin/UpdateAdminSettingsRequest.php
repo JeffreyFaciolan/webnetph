@@ -23,7 +23,7 @@ class UpdateAdminSettingsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'inquiry_admin_email' => ['required', 'email', 'max:255'],
+            'admin_alert_email' => ['required', 'email', 'max:255'],
         ];
     }
 }

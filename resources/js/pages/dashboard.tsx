@@ -11,11 +11,11 @@ import {
     ClipboardList,
     Dumbbell,
     Eye,
+    FileEdit,
     FileText,
     LayoutDashboard,
     LucideIcon,
     MessageCircle,
-    MessageSquare,
     Palette,
     Settings,
     ShieldCheck,
@@ -127,10 +127,6 @@ type SuperAdminDashboard = {
     content: {
         publishedPages: number;
         draftPages: number;
-        publishedPrograms: number;
-        draftPrograms: number;
-        pendingInquiries: number;
-        openInquiries: number;
     };
     recentBookings: RecentBooking[];
     recentCoaches: RecentCoach[];
@@ -178,7 +174,7 @@ function SuperAdminDashboardView({ role, status, dashboard }: { role: string; st
                     </div>
                     <h1 className="text-foreground mt-1 text-2xl font-semibold tracking-normal">Sports Coach Platform Control Center</h1>
                     <p className="text-muted-foreground mt-2 max-w-3xl text-sm leading-6">
-                        Monitor coach onboarding, public content, bookings, inquiries, and account access from one workspace.
+                        Monitor coach onboarding, public content, bookings, and account access from one workspace.
                     </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -277,8 +273,8 @@ function SuperAdminDashboardView({ role, status, dashboard }: { role: string; st
                         <HealthRow label="Suspended users" value={dashboard.summary.suspendedUsers} icon={Activity} />
                         <HealthRow label="Sports catalog" value={dashboard.summary.sports} icon={Dumbbell} />
                         <HealthRow label="Active services" value={dashboard.summary.activeServices} icon={BadgeDollarSign} />
-                        <HealthRow label="Open inquiries" value={dashboard.content.openInquiries} icon={MessageSquare} />
                         <HealthRow label="Published pages" value={dashboard.content.publishedPages} icon={FileText} />
+                        <HealthRow label="Draft pages" value={dashboard.content.draftPages} icon={FileEdit} />
                     </div>
                 </section>
             </div>
@@ -562,10 +558,6 @@ function actionIcon(routeName: string) {
 
     if (routeName.includes('pages')) {
         return <FileText />;
-    }
-
-    if (routeName.includes('inquiries')) {
-        return <MessageSquare />;
     }
 
     if (routeName.includes('branding')) {

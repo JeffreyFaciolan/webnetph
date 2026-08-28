@@ -14,7 +14,7 @@ type BrandLogoProps = {
 
 export function BrandLogo({ className, markClassName, iconClassName, imageClassName, nameClassName, showName = false }: BrandLogoProps) {
     const { branding, name } = usePage<SharedData>().props;
-    const siteName = branding?.site_name || name || 'OJT Program';
+    const siteName = branding?.site_name || name || 'Sports Coach Platform';
     const logoUrl = branding?.logo_url;
     const primaryColor = branding?.primary_color;
 

@@ -10,8 +10,6 @@ use App\Models\Booking;
 use App\Models\CoachProfile;
 use App\Models\CoachService;
 use App\Models\ContentPage;
-use App\Models\OjtInquiry;
-use App\Models\OjtProgram;
 use App\Models\Sport;
 use App\Models\User;
 use App\Services\ProfileAnalytics;
@@ -117,12 +115,6 @@ class DashboardController extends Controller
             'content' => [
                 'publishedPages' => ContentPage::query()->published()->count(),
                 'draftPages' => ContentPage::query()->where('is_published', false)->count(),
-                'publishedPrograms' => OjtProgram::query()->published()->count(),
-                'draftPrograms' => OjtProgram::query()->where('is_published', false)->count(),
-                'pendingInquiries' => OjtInquiry::query()->where('status', OjtInquiry::STATUS_PENDING)->count(),
-                'openInquiries' => OjtInquiry::query()
-                    ->whereIn('status', [OjtInquiry::STATUS_PENDING, OjtInquiry::STATUS_IN_REVIEW])
-                    ->count(),
             ],
             'recentBookings' => $this->recentBookings(),
             'recentCoaches' => $this->recentCoaches(),
@@ -131,7 +123,6 @@ class DashboardController extends Controller
                 ['label' => 'Access control', 'route' => 'admin.access.index'],
                 ['label' => 'Payments', 'route' => 'admin.payments.index'],
                 ['label' => 'Public pages', 'route' => 'admin.pages.index'],
-                ['label' => 'Inquiries', 'route' => 'admin.inquiries.index'],
                 ['label' => 'Branding', 'route' => 'admin.branding.edit'],
                 ['label' => 'Settings', 'route' => 'admin.settings.edit'],
             ],

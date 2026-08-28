@@ -22,7 +22,7 @@ class AdminSettingsController extends Controller
     {
         return Inertia::render('admin/settings', [
             'notificationSettings' => [
-                'inquiry_admin_email' => $this->settings->inquiryAdminEmail(),
+                'admin_alert_email' => $this->settings->adminEmail(),
             ],
             'platformSettings' => [
                 'currency' => $this->settings->currency(),
@@ -45,8 +45,8 @@ class AdminSettingsController extends Controller
     public function update(UpdateAdminSettingsRequest $request): RedirectResponse
     {
         AppSetting::setValue(
-            AppSetting::KEY_INQUIRY_ADMIN_EMAIL,
-            $request->validated('inquiry_admin_email'),
+            AppSetting::KEY_ADMIN_ALERT_EMAIL,
+            $request->validated('admin_alert_email'),
             $request->user()->id,
         );
 
@@ -76,7 +76,7 @@ class AdminSettingsController extends Controller
 
     public function sendTestEmail(UpdateAdminSettingsRequest $request): RedirectResponse
     {
-        $email = $request->validated('inquiry_admin_email');
+        $email = $request->validated('admin_alert_email');
 
         try {
             Notification::route('mail', $email)

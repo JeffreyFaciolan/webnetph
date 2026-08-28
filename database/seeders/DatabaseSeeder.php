@@ -17,6 +17,5 @@ class DatabaseSeeder extends Seeder
         $this->call(UserSeeder::class);
         $this->call(SiteBrandingSeeder::class);
         $this->call(ContentPageSeeder::class);
-        $this->call(OjtProgramSeeder::class);
     }
 }

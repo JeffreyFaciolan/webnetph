@@ -119,7 +119,7 @@ it('alerts the admin inbox when a coach submits a payment proof', function () {
     Notification::fake();
     Storage::fake('local');
 
-    AppSetting::setValue(AppSetting::KEY_INQUIRY_ADMIN_EMAIL, 'billing@example.com');
+    AppSetting::setValue(AppSetting::KEY_ADMIN_ALERT_EMAIL, 'billing@example.com');
 
     [, $profile] = bookableCoachProfile();
     $plan = SubscriptionPlan::factory()->create(['is_active' => true, 'duration_days' => 30, 'price' => 499]);

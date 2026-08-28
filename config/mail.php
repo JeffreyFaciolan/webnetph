@@ -113,8 +113,6 @@ return [
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
 
-    'inquiries' => [
-        'admin_address' => env('MAIL_ADMIN_ADDRESS'),
-    ],
+    'admin_address' => env('MAIL_ADMIN_ADDRESS'),
 
 ];

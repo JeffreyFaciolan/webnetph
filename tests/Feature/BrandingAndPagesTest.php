@@ -40,7 +40,7 @@ test('admin can update public branding settings', function () {
 
     $this->actingAs($admin)
         ->put(route('admin.branding.update'), [
-            'site_name' => 'Company OJT Portal',
+            'site_name' => 'Company Coaching Portal',
             'tagline' => 'Training opportunities for partner schools.',
             'primary_color' => '#0f766e',
         ])
@@ -49,7 +49,7 @@ test('admin can update public branding settings', function () {
         ->assertSessionHas('success');
 
     $this->assertDatabaseHas('site_brandings', [
-        'site_name' => 'Company OJT Portal',
+        'site_name' => 'Company Coaching Portal',
         'primary_color' => '#0f766e',
         'updated_by' => $admin->id,
     ]);
@@ -63,7 +63,7 @@ test('admin can upload a home hero banner image', function () {
     $this->actingAs($admin)
         ->post(route('admin.branding.update'), [
             '_method' => 'put',
-            'site_name' => 'Company OJT Portal',
+            'site_name' => 'Company Coaching Portal',
             'tagline' => 'Training opportunities for partner schools.',
             'primary_color' => '#0f766e',
             'hero_banner' => UploadedFile::fake()->image('hero-banner.jpg', 1600, 900),
@@ -83,7 +83,7 @@ test('content manager with pages module can update a basic page', function () {
 
     $this->actingAs($manager)
         ->put(route('admin.pages.update', $page), [
-            'title' => 'About Our OJT Program',
+            'title' => 'About Our Coaching Program',
             'slug' => 'about',
             'nav_label' => 'About',
             'hero_title' => 'About the training program',
@@ -98,7 +98,7 @@ test('content manager with pages module can update a basic page', function () {
 
     $this->assertDatabaseHas('content_pages', [
         'id' => $page->id,
-        'title' => 'About Our OJT Program',
+        'title' => 'About Our Coaching Program',
         'updated_by' => $manager->id,
     ]);
 });

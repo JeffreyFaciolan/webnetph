@@ -112,54 +112,6 @@ export interface PaginatedData<T> {
     per_page: number;
 }
 
-export interface OjtProgramImage {
-    id: number;
-    ojt_program_id: number;
-    path: string;
-    image_url?: string | null;
-    is_primary: boolean;
-    sort_order: number;
-}
-
-export interface OjtProgram {
-    id: number;
-    title: string;
-    slug: string;
-    summary?: string | null;
-    description?: string | null;
-    duration?: string | null;
-    delivery_mode: string;
-    requirements?: string | null;
-    image_path?: string | null;
-    image_url?: string | null;
-    primary_image_url?: string | null;
-    images?: OjtProgramImage[];
-    is_published: boolean;
-    published_at?: string | null;
-    inquiries_count?: number;
-    created_at?: string;
-    updated_at?: string;
-}
-
-export interface OjtInquiry {
-    id: number;
-    ojt_program_id?: number | null;
-    full_name: string;
-    email: string;
-    phone?: string | null;
-    school?: string | null;
-    course?: string | null;
-    year_level?: string | null;
-    message?: string | null;
-    status: string;
-    assigned_to?: number | null;
-    responded_at?: string | null;
-    created_at?: string;
-    updated_at?: string;
-    program?: Pick<OjtProgram, 'id' | 'title' | 'slug'> | null;
-    assignee?: Pick<User, 'id' | 'name'> | null;
-}
-
 export interface User {
     id: number;
     name: string;

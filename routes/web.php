@@ -4,8 +4,6 @@ use App\Http\Controllers\Admin\AdminSettingsController;
 use App\Http\Controllers\Admin\BrandingController;
 use App\Http\Controllers\Admin\CoachManagerController;
 use App\Http\Controllers\Admin\ContentPageController;
-use App\Http\Controllers\Admin\InquiryController;
-use App\Http\Controllers\Admin\OjtProgramController;
 use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Admin\PlatformPaymentMethodController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
@@ -25,8 +23,7 @@ use App\Http\Controllers\PaymentProofController;
 use App\Http\Controllers\PublicBookingController;
 use App\Http\Controllers\PublicCoachController;
 use App\Http\Controllers\PublicContentPageController;
-use App\Http\Controllers\PublicInquiryController;
-use App\Http\Controllers\PublicOjtProgramController;
+use App\Http\Controllers\WelcomeController;
 use App\Models\CmsModule;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
@@ -34,7 +31,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 Route::get('uploaded-assets/{path}', function (string $path): BinaryFileResponse {
     $path = ltrim(str_replace('\\', '/', $path), '/');
-    $allowedDirectories = ['branding/', 'ojt-programs/', 'coach-profiles/'];
+    $allowedDirectories = ['branding/', 'coach-profiles/'];
 
     abort_unless(collect($allowedDirectories)->contains(fn (string $directory) => str_starts_with($path, $directory)), 404);
     abort_unless(Storage::disk('public')->exists($path), 404);
@@ -42,12 +39,11 @@ Route::get('uploaded-assets/{path}', function (string $path): BinaryFileResponse
     return response()->file(Storage::disk('public')->path($path));
 })->where('path', '.*')->name('uploaded-assets.show');
 
-Route::get('/', [PublicOjtProgramController::class, 'index'])->name('home');
+Route::get('/', [WelcomeController::class, 'index'])->name('home');
 Route::get('coaches', [PublicCoachController::class, 'index'])->name('coaches.index');
-Route::get('programs/{ojtProgram:slug}', [PublicOjtProgramController::class, 'show'])->name('programs.show');
-Route::post('inquiries', [PublicInquiryController::class, 'store'])->name('inquiries.store');
 Route::get('reviews/{token}', [GuestReviewController::class, 'show'])->name('reviews.show');
-Route::post('reviews/{token}', [GuestReviewController::class, 'store'])->name('reviews.store');
+Route::post('reviews/{token}', [GuestReviewController::class, 'store'])->name('reviews.store')
+    ->middleware('throttle:10,1');
 
 Route::prefix('locations')->name('locations.')->group(function () {
     Route::get('provinces', [LocationController::class, 'provinces'])->name('provinces');
@@ -101,19 +97,6 @@ Route::middleware(['auth'])->group(function () {
             Route::delete('payment-methods/{platformPaymentMethod}', [PlatformPaymentMethodController::class, 'destroy'])->name('payment-methods.destroy');
         });
 
-        Route::middleware('cms.module:'.CmsModule::SLUG_OJT_PROGRAMS)->group(function () {
-            Route::get('programs', [OjtProgramController::class, 'index'])->name('programs.index');
-            Route::post('programs', [OjtProgramController::class, 'store'])->name('programs.store');
-            Route::put('programs/{ojtProgram}', [OjtProgramController::class, 'update'])->name('programs.update');
-            Route::delete('programs/{ojtProgram}/images/{image}', [OjtProgramController::class, 'destroyImage'])->name('programs.images.destroy');
-            Route::delete('programs/{ojtProgram}', [OjtProgramController::class, 'destroy'])->name('programs.destroy');
-        });
-
-        Route::middleware('cms.module:'.CmsModule::SLUG_INQUIRIES)->group(function () {
-            Route::get('inquiries', [InquiryController::class, 'index'])->name('inquiries.index');
-            Route::put('inquiries/{inquiry}', [InquiryController::class, 'update'])->name('inquiries.update');
-        });
-
         Route::middleware('cms.module:'.CmsModule::SLUG_CONTENT_PAGES)->group(function () {
             Route::get('pages', [ContentPageController::class, 'index'])->name('pages.index');
             Route::put('pages/{contentPage}', [ContentPageController::class, 'update'])->name('pages.update');
@@ -127,10 +110,13 @@ Route::middleware(['auth'])->group(function () {
 });
 
 Route::get('bookings/manage/{token}', [GuestBookingController::class, 'show'])->name('bookings.manage.show');
-Route::put('bookings/manage/{token}/cancel', [GuestBookingController::class, 'cancel'])->name('bookings.manage.cancel');
-Route::post('coach/{slug}/bookings', [PublicBookingController::class, 'store'])->name('coaches.bookings.store');
+Route::put('bookings/manage/{token}/cancel', [GuestBookingController::class, 'cancel'])->name('bookings.manage.cancel')
+    ->middleware('throttle:10,1');
+Route::post('coach/{slug}/bookings', [PublicBookingController::class, 'store'])->name('coaches.bookings.store')
+    ->middleware('throttle:10,1');
 Route::get('coach/{slug}/slots', [PublicCoachController::class, 'slots'])->name('coaches.slots');
-Route::post('coach/{slug}/contact', [PublicCoachController::class, 'trackContact'])->name('coaches.contact');
+Route::post('coach/{slug}/contact', [PublicCoachController::class, 'trackContact'])->name('coaches.contact')
+    ->middleware('throttle:20,1');
 Route::get('coach/{slug}', [PublicCoachController::class, 'show'])->name('coaches.show');
 
 require __DIR__.'/settings.php';

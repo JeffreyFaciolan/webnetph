@@ -11,7 +11,7 @@ class AppSetting extends Model
     /** @use HasFactory<\Database\Factories\AppSettingFactory> */
     use HasFactory;
 
-    public const KEY_INQUIRY_ADMIN_EMAIL = 'inquiries.admin_email';
+    public const KEY_ADMIN_ALERT_EMAIL = 'platform.admin_alert_email';
 
     public const KEY_CURRENCY = 'platform.currency';
 

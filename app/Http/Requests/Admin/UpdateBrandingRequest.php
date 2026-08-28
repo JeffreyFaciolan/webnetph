@@ -27,8 +27,10 @@ class UpdateBrandingRequest extends FormRequest
             'site_name' => ['required', 'string', 'max:255'],
             'tagline' => ['nullable', 'string', 'max:500'],
             'primary_color' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
-            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,svg', 'max:2048'],
-            'favicon' => ['nullable', 'image', 'mimes:ico,png,svg', 'max:1024'],
+            // SVG intentionally excluded: it can embed <script>, which would run
+            // as a stored XSS when the uploaded file is opened directly.
+            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'favicon' => ['nullable', 'image', 'mimes:ico,png', 'max:1024'],
             'hero_banner' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ];
     }

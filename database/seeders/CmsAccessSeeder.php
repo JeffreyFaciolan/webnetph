@@ -32,8 +32,6 @@ class CmsAccessSeeder extends Seeder
         );
 
         $modules = [
-            CmsModule::SLUG_OJT_PROGRAMS => ['OJT Programs', 'Create and maintain OJT program offerings.'],
-            CmsModule::SLUG_INQUIRIES => ['Inquiries', 'Review and respond to student or customer inquiries.'],
             CmsModule::SLUG_CONTENT_PAGES => ['Content Pages', 'Maintain public pages and homepage copy.'],
             CmsModule::SLUG_BRANDING => ['Branding', 'Manage public logo, site name, tagline, and primary color.'],
             CmsModule::SLUG_USERS => ['Users', 'Manage users, roles, and content manager module access.'],

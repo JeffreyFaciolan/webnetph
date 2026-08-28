@@ -10,7 +10,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -81,21 +80,6 @@ class User extends Authenticatable implements MustVerifyEmail
     public function coachProfile(): HasOne
     {
         return $this->hasOne(CoachProfile::class);
-    }
-
-    public function createdOjtPrograms(): HasMany
-    {
-        return $this->hasMany(OjtProgram::class, 'created_by');
-    }
-
-    public function updatedOjtPrograms(): HasMany
-    {
-        return $this->hasMany(OjtProgram::class, 'updated_by');
-    }
-
-    public function assignedOjtInquiries(): HasMany
-    {
-        return $this->hasMany(OjtInquiry::class, 'assigned_to');
     }
 
     public function hasCmsRole(string $slug): bool

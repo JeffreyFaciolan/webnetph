@@ -39,14 +39,14 @@ test('admin can update inquiry notification email', function () {
 
     $this->actingAs($admin)
         ->put(route('admin.settings.update'), [
-            'inquiry_admin_email' => 'admissions@example.com',
+            'admin_alert_email' => 'admissions@example.com',
         ])
         ->assertRedirect()
         ->assertSessionHasNoErrors()
         ->assertSessionHas('success');
 
     $setting = AppSetting::query()
-        ->where('key', AppSetting::KEY_INQUIRY_ADMIN_EMAIL)
+        ->where('key', AppSetting::KEY_ADMIN_ALERT_EMAIL)
         ->firstOrFail();
 
     expect($setting->value)->toBe('admissions@example.com')
@@ -60,7 +60,7 @@ test('admin can send a test email to the inquiry notification address', function
 
     $this->actingAs($admin)
         ->post(route('admin.settings.test-email'), [
-            'inquiry_admin_email' => 'support@example.com',
+            'admin_alert_email' => 'support@example.com',
         ])
         ->assertRedirect()
         ->assertSessionHasNoErrors()
@@ -79,9 +79,9 @@ test('test email requires a valid email address', function () {
 
     $this->actingAs($admin)
         ->post(route('admin.settings.test-email'), [
-            'inquiry_admin_email' => 'not-an-email',
+            'admin_alert_email' => 'not-an-email',
         ])
-        ->assertSessionHasErrors('inquiry_admin_email');
+        ->assertSessionHasErrors('admin_alert_email');
 
     Notification::assertNothingSent();
 });
@@ -91,7 +91,7 @@ test('non admin cannot update notification settings', function () {
 
     $this->actingAs($manager)
         ->put(route('admin.settings.update'), [
-            'inquiry_admin_email' => 'blocked@example.com',
+            'admin_alert_email' => 'blocked@example.com',
         ])
         ->assertForbidden();
 });
@@ -103,7 +103,7 @@ test('non admin cannot send test emails', function () {
 
     $this->actingAs($manager)
         ->post(route('admin.settings.test-email'), [
-            'inquiry_admin_email' => 'blocked@example.com',
+            'admin_alert_email' => 'blocked@example.com',
         ])
         ->assertForbidden();
 

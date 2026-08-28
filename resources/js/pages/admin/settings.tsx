@@ -32,7 +32,7 @@ type PlatformSettingsForm = {
 
 type SettingsProps = {
     notificationSettings: {
-        inquiry_admin_email: string;
+        admin_alert_email: string;
     };
     platformSettings: PlatformSettingsForm;
     timezoneOptions: string[];
@@ -54,7 +54,7 @@ export default function AdminSettings({ notificationSettings, platformSettings, 
     const [tab, setTab] = useState<TabId>('notifications');
 
     const notifications = useForm({
-        inquiry_admin_email: notificationSettings.inquiry_admin_email ?? '',
+        admin_alert_email: notificationSettings.admin_alert_email ?? '',
     });
 
     const platform = useForm<PlatformSettingsForm>({ ...platformSettings });
@@ -107,18 +107,18 @@ export default function AdminSettings({ notificationSettings, platformSettings, 
 
                 {tab === 'notifications' ? (
                     <form onSubmit={saveNotifications} className="border-sidebar-border/70 bg-background dark:border-sidebar-border max-w-3xl rounded-lg border p-4">
-                        <SectionHeading icon={<Mail className="size-4" />} title="Notifications" description="Where inbound inquiry alerts are delivered." />
+                        <SectionHeading icon={<Mail className="size-4" />} title="Notifications" description="Where operational alerts (payment reviews, etc.) are delivered." />
 
                         <div className="mt-4 grid gap-2">
-                            <Label htmlFor="inquiry_admin_email">Inquiry admin email</Label>
+                            <Label htmlFor="admin_alert_email">Admin alert email</Label>
                             <Input
-                                id="inquiry_admin_email"
+                                id="admin_alert_email"
                                 type="email"
-                                value={notifications.data.inquiry_admin_email}
-                                onChange={(event) => notifications.setData('inquiry_admin_email', event.target.value)}
+                                value={notifications.data.admin_alert_email}
+                                onChange={(event) => notifications.setData('admin_alert_email', event.target.value)}
                                 placeholder="admin@example.com"
                             />
-                            <InputError message={notifications.errors.inquiry_admin_email} />
+                            <InputError message={notifications.errors.admin_alert_email} />
                             <InputError message={notifications.errors.test_email} />
                         </div>
 

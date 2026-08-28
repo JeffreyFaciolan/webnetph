@@ -4,12 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\CoachProfile;
 use App\Models\ContentPage;
-use App\Models\OjtProgram;
 use App\Models\SiteBranding;
 use Inertia\Inertia;
 use Inertia\Response;
 
-class PublicOjtProgramController extends Controller
+class WelcomeController extends Controller
 {
     public function index(): Response
     {
@@ -54,36 +53,6 @@ class PublicOjtProgramController extends Controller
                 ->latest('published_at')
                 ->limit(6)
                 ->get(),
-        ]);
-    }
-
-    public function show(OjtProgram $ojtProgram): Response
-    {
-        abort_unless($ojtProgram->is_published && $ojtProgram->published_at, 404);
-
-        $ojtProgram->load('images');
-
-        return Inertia::render('programs/show', [
-            'branding' => SiteBranding::current(),
-            'navPages' => ContentPage::query()
-                ->published()
-                ->ordered()
-                ->where('slug', '!=', ContentPage::SLUG_HOME)
-                ->get(['title', 'slug', 'nav_label']),
-            'program' => [
-                ...$ojtProgram->only([
-                    'id',
-                    'title',
-                    'slug',
-                    'summary',
-                    'description',
-                    'duration',
-                    'delivery_mode',
-                    'requirements',
-                ]),
-                'image_url' => $ojtProgram->image_url,
-                'images' => $ojtProgram->images,
-            ],
         ]);
     }
 }

@@ -12,10 +12,6 @@ class CmsModule extends Model
     /** @use HasFactory<\Database\Factories\CmsModuleFactory> */
     use HasFactory;
 
-    public const SLUG_OJT_PROGRAMS = 'ojt-programs';
-
-    public const SLUG_INQUIRIES = 'inquiries';
-
     public const SLUG_CONTENT_PAGES = 'content-pages';
 
     public const SLUG_BRANDING = 'branding';

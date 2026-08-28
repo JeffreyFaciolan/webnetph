@@ -12,7 +12,7 @@ beforeEach(function () {
 test('admin can assign a role and module access to a user', function () {
     $adminRole = CmsRole::query()->where('slug', CmsRole::SLUG_ADMIN)->firstOrFail();
     $managerRole = CmsRole::query()->where('slug', CmsRole::SLUG_CONTENT_MANAGER)->firstOrFail();
-    $programsModule = CmsModule::query()->where('slug', CmsModule::SLUG_OJT_PROGRAMS)->firstOrFail();
+    $module = CmsModule::query()->where('slug', CmsModule::SLUG_CONTENT_PAGES)->firstOrFail();
 
     $admin = User::factory()->create(['cms_role_id' => $adminRole->id]);
     $manager = User::factory()->create();
@@ -20,7 +20,7 @@ test('admin can assign a role and module access to a user', function () {
     $this->actingAs($admin)
         ->put(route('admin.access.update', $manager), [
             'cms_role_id' => $managerRole->id,
-            'module_ids' => [$programsModule->id],
+            'module_ids' => [$module->id],
         ])
         ->assertRedirect();
 
@@ -28,14 +28,14 @@ test('admin can assign a role and module access to a user', function () {
 
     $this->assertDatabaseHas('user_module_access', [
         'user_id' => $manager->id,
-        'cms_module_id' => $programsModule->id,
+        'cms_module_id' => $module->id,
         'granted_by' => $admin->id,
     ]);
 });
 
 test('non admin users cannot manage module access', function () {
     $managerRole = CmsRole::query()->where('slug', CmsRole::SLUG_CONTENT_MANAGER)->firstOrFail();
-    $programsModule = CmsModule::query()->where('slug', CmsModule::SLUG_OJT_PROGRAMS)->firstOrFail();
+    $module = CmsModule::query()->where('slug', CmsModule::SLUG_CONTENT_PAGES)->firstOrFail();
 
     $manager = User::factory()->create(['cms_role_id' => $managerRole->id]);
     $target = User::factory()->create();
@@ -43,7 +43,7 @@ test('non admin users cannot manage module access', function () {
     $this->actingAs($manager)
         ->put(route('admin.access.update', $target), [
             'cms_role_id' => $managerRole->id,
-            'module_ids' => [$programsModule->id],
+            'module_ids' => [$module->id],
         ])
         ->assertForbidden();
 });

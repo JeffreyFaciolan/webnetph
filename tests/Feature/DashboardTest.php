@@ -7,7 +7,6 @@ use App\Models\Booking;
 use App\Models\CoachProfile;
 use App\Models\CoachService;
 use App\Models\ContentPage;
-use App\Models\OjtInquiry;
 use App\Models\Sport;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -67,12 +66,6 @@ test('admin dashboard includes super admin operations metrics', function () {
         'is_published' => true,
         'published_at' => now(),
     ]);
-    OjtInquiry::query()->create([
-        'full_name' => 'Jamie Guest',
-        'email' => 'jamie@example.com',
-        'status' => OjtInquiry::STATUS_PENDING,
-    ]);
-
     $this->actingAs($admin)
         ->get('/dashboard')
         ->assertOk()
@@ -85,7 +78,6 @@ test('admin dashboard includes super admin operations metrics', function () {
             ->where('superAdmin.summary.draftProfiles', 1)
             ->where('superAdmin.bookings.pending', 1)
             ->where('superAdmin.bookings.upcomingActive', 1)
-            ->where('superAdmin.content.pendingInquiries', 1)
             ->has('superAdmin.recentBookings', 1)
             ->where('superAdmin.recentBookings.0.coach.display_name', 'Published Coach')
             ->has('superAdmin.recentCoaches', 2)
