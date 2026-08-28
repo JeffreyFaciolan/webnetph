@@ -202,63 +202,72 @@ export default function CoachShow({ branding, navPages, coach, acceptsBookings, 
 
                 <main className="mx-auto grid w-full max-w-7xl gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:px-8">
                     <div className="grid gap-6">
-                        <section className="overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
-                            {coach.profile_photo_url ? (
-                                <img src={coach.profile_photo_url} alt={coach.display_name} className="aspect-[4/3] w-full object-cover sm:aspect-[16/7]" />
-                            ) : (
-                                <div className="grid aspect-[4/3] place-items-center bg-neutral-100 sm:aspect-[16/7] dark:bg-neutral-800">
-                                    <UserRound className="size-14 text-neutral-400" />
+                        <section className="rounded-lg border border-neutral-200 bg-white p-4 sm:p-6 dark:border-neutral-800 dark:bg-neutral-900">
+                            <Button asChild variant="outline" size="sm">
+                                <Link href={route('coaches.index')} prefetch>
+                                    <ArrowLeft />
+                                    Coaches
+                                </Link>
+                            </Button>
+
+                            <div className="mt-5 flex flex-col gap-5 sm:flex-row sm:items-start">
+                                {coach.profile_photo_url ? (
+                                    <img
+                                        src={coach.profile_photo_url}
+                                        alt={coach.display_name}
+                                        className="size-24 shrink-0 rounded-full object-cover ring-4 ring-white sm:size-32 dark:ring-neutral-900"
+                                    />
+                                ) : (
+                                    <div className="grid size-24 shrink-0 place-items-center rounded-full bg-neutral-100 ring-4 ring-white sm:size-32 dark:bg-neutral-800 dark:ring-neutral-900">
+                                        <UserRound className="size-10 text-neutral-400" />
+                                    </div>
+                                )}
+
+                                <div className="min-w-0">
+                                    <div className="flex flex-wrap gap-2">
+                                        {coach.sports.map((sport) => (
+                                            <Badge key={sport.id} variant="secondary">
+                                                <Dumbbell className="size-3" />
+                                                {sport.name}
+                                            </Badge>
+                                        ))}
+                                    </div>
+                                    <h1 className="mt-3 text-2xl font-semibold tracking-normal sm:text-3xl lg:text-4xl">{coach.display_name}</h1>
+                                    <p className="mt-3 max-w-3xl text-base leading-7 text-neutral-700 sm:text-lg sm:leading-8 dark:text-neutral-200">{coach.headline}</p>
                                 </div>
-                            )}
-                            <div className="p-4 sm:p-6">
-                                <Button asChild variant="outline" size="sm">
-                                    <Link href={route('coaches.index')} prefetch>
-                                        <ArrowLeft />
-                                        Coaches
-                                    </Link>
-                                </Button>
-                                <div className="mt-5 flex flex-wrap gap-2">
-                                    {coach.sports.map((sport) => (
-                                        <Badge key={sport.id} variant="secondary">
-                                            <Dumbbell className="size-3" />
-                                            {sport.name}
-                                        </Badge>
-                                    ))}
-                                </div>
-                                <h1 className="mt-5 text-3xl font-semibold tracking-normal sm:text-4xl lg:text-5xl">{coach.display_name}</h1>
-                                <p className="mt-4 max-w-3xl text-base leading-7 text-neutral-700 sm:text-lg sm:leading-8 dark:text-neutral-200">{coach.headline}</p>
-                                <div className="mt-6 flex flex-wrap gap-4 text-sm text-neutral-600 dark:text-neutral-300">
-                                    {reviewSummary.count > 0 && (
-                                        <span className="inline-flex items-center gap-2">
-                                            <Star className="size-4 fill-amber-400 text-amber-400" />
-                                            {reviewSummary.average} average from {reviewSummary.count} review{reviewSummary.count === 1 ? '' : 's'}
-                                        </span>
-                                    )}
-                                    {coach.location && (
-                                        <span className="inline-flex items-center gap-2">
-                                            <MapPin className="size-4" />
-                                            {coach.location}
-                                        </span>
-                                    )}
-                                    {coach.years_experience !== null && coach.years_experience !== undefined && (
-                                        <span className="inline-flex items-center gap-2">
-                                            <CalendarDays className="size-4" />
-                                            {coach.years_experience} years experience
-                                        </span>
-                                    )}
-                                    {coach.accepts_online_sessions && (
-                                        <span className="inline-flex items-center gap-2">
-                                            <Monitor className="size-4" />
-                                            Online sessions
-                                        </span>
-                                    )}
-                                </div>
-                                <div className="mt-8 grid gap-4 text-base leading-8 text-neutral-700 dark:text-neutral-300">
-                                    {coach.bio
-                                        ?.split('\n')
-                                        .filter(Boolean)
-                                        .map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-                                </div>
+                            </div>
+
+                            <div className="mt-6 flex flex-wrap gap-4 text-sm text-neutral-600 dark:text-neutral-300">
+                                {reviewSummary.count > 0 && (
+                                    <span className="inline-flex items-center gap-2">
+                                        <Star className="size-4 fill-amber-400 text-amber-400" />
+                                        {reviewSummary.average} average from {reviewSummary.count} review{reviewSummary.count === 1 ? '' : 's'}
+                                    </span>
+                                )}
+                                {coach.location && (
+                                    <span className="inline-flex items-center gap-2">
+                                        <MapPin className="size-4" />
+                                        {coach.location}
+                                    </span>
+                                )}
+                                {coach.years_experience !== null && coach.years_experience !== undefined && (
+                                    <span className="inline-flex items-center gap-2">
+                                        <CalendarDays className="size-4" />
+                                        {coach.years_experience} years experience
+                                    </span>
+                                )}
+                                {coach.accepts_online_sessions && (
+                                    <span className="inline-flex items-center gap-2">
+                                        <Monitor className="size-4" />
+                                        Online sessions
+                                    </span>
+                                )}
+                            </div>
+                            <div className="mt-8 grid gap-4 text-base leading-8 text-neutral-700 dark:text-neutral-300">
+                                {coach.bio
+                                    ?.split('\n')
+                                    .filter(Boolean)
+                                    .map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
                             </div>
                         </section>
 
