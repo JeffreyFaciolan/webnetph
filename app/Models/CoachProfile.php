@@ -200,9 +200,7 @@ class CoachProfile extends Model
         $this->loadMissing(['sports:id', 'services:id,coach_profile_id,is_active']);
 
         return collect([
-            'slug' => filled($this->slug) ? null : 'Choose a public profile slug.',
             'display_name' => filled($this->display_name) ? null : 'Add a display name.',
-            'headline' => filled($this->headline) ? null : 'Add a short headline.',
             'bio' => filled($this->bio) ? null : 'Add a profile bio.',
             'location' => filled($this->location) ? null : 'Add a service location.',
             'sports' => $this->sports->isNotEmpty() ? null : 'Select at least one sport.',

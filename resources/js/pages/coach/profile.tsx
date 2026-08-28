@@ -227,10 +227,22 @@ export default function CoachProfilePage({ profile, sports, completionIssues }: 
                                     <Input value={data.display_name} onChange={(event) => setData('display_name', event.target.value)} disabled={processing} />
                                 </Field>
                                 <Field label="Public slug" error={errors.slug}>
-                                    <Input value={data.slug} onChange={(event) => setData('slug', event.target.value)} disabled={processing} />
+                                    <Input
+                                        value={data.slug}
+                                        onChange={(event) => setData('slug', event.target.value)}
+                                        disabled={processing}
+                                        placeholder="Auto-generated from your name"
+                                    />
+                                    <p className="text-muted-foreground text-xs">Leave blank to auto-generate one from your display name. Only edit this if you want a custom link.</p>
                                 </Field>
                                 <Field label="Headline" error={errors.headline} className="md:col-span-2">
-                                    <Input value={data.headline} onChange={(event) => setData('headline', event.target.value)} disabled={processing} maxLength={140} />
+                                    <Input
+                                        value={data.headline}
+                                        onChange={(event) => setData('headline', event.target.value)}
+                                        disabled={processing}
+                                        maxLength={140}
+                                        placeholder="e.g. Certified strength and conditioning coach for youth athletes"
+                                    />
                                 </Field>
                                 <Field label="Location" error={errors.location}>
                                     <LocationFields
@@ -406,7 +418,12 @@ export default function CoachProfilePage({ profile, sports, completionIssues }: 
                                     <div key={index} className="border-border rounded-lg border p-3">
                                         <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_120px_120px_40px] md:items-start">
                                             <Field label="Name" error={fieldError(errors, `services.${index}.name`)}>
-                                                <Input value={service.name} onChange={(event) => updateService(index, 'name', event.target.value)} disabled={processing} />
+                                                <Input
+                                                    value={service.name}
+                                                    onChange={(event) => updateService(index, 'name', event.target.value)}
+                                                    disabled={processing}
+                                                    placeholder="e.g. Private Coaching Session"
+                                                />
                                             </Field>
                                             <Field label="Minutes" error={fieldError(errors, `services.${index}.duration_minutes`)}>
                                                 <Input
@@ -438,6 +455,7 @@ export default function CoachProfilePage({ profile, sports, completionIssues }: 
                                                     value={service.description ?? ''}
                                                     onChange={(event) => updateService(index, 'description', event.target.value)}
                                                     disabled={processing}
+                                                    placeholder="e.g. One-on-one session focused on technique, conditioning, and game strategy."
                                                 />
                                             </Field>
                                             <label className="border-border mt-6 flex h-10 items-center gap-3 rounded-md border px-3 text-sm">

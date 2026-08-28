@@ -90,7 +90,11 @@ class UpdateCoachProfileRequest extends FormRequest
                     return;
                 }
 
-                foreach (['slug', 'headline', 'bio', 'location'] as $field) {
+                // slug and headline are intentionally not required: a blank
+                // slug is auto-generated from the display name on save (see
+                // ProfileController::uniqueSlug()), and a headline is nice
+                // to have but not essential to a public profile.
+                foreach (['bio', 'location'] as $field) {
                     if (! filled($this->input($field))) {
                         $validator->errors()->add($field, 'This field is required before publishing.');
                     }

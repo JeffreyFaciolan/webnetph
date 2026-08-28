@@ -86,7 +86,43 @@ it('blocks publishing until required profile pieces are complete', function () {
             'services' => [],
             'publish' => true,
         ])
-        ->assertSessionHasErrors(['slug', 'headline', 'bio', 'location', 'sport_ids', 'services']);
+        ->assertSessionHasErrors(['bio', 'location', 'sport_ids', 'services']);
+});
+
+it('publishes successfully without a slug or headline, auto-generating the slug from the display name', function () {
+    [$coach, $profile] = coachWithProfile();
+    $sport = Sport::factory()->create(['name' => 'Athletics', 'slug' => 'athletics']);
+
+    $this->actingAs($coach)
+        ->put(route('coach.profile.update'), [
+            'display_name' => 'Coach No Slug',
+            'slug' => '',
+            'headline' => '',
+            'bio' => 'A bio long enough to pass validation.',
+            'location' => 'Cebu City, Cebu',
+            'booking_mode' => 'contact',
+            'contacts' => [
+                ['type' => 'phone', 'value' => '555-0000'],
+            ],
+            'sport_ids' => [$sport->id],
+            'services' => [
+                [
+                    'name' => 'Private Session',
+                    'duration_minutes' => 60,
+                    'price' => 90,
+                    'is_active' => true,
+                ],
+            ],
+            'publish' => true,
+        ])
+        ->assertRedirect(route('coach.profile.edit', absolute: false))
+        ->assertSessionHasNoErrors();
+
+    $profile->refresh();
+
+    expect($profile->slug)->toBe('coach-no-slug')
+        ->and($profile->headline)->toBeNull()
+        ->and($profile->status)->toBe(CoachProfileStatus::Published);
 });
 
 it('publishes a complete coach profile with sport, service, and uploaded photo', function () {
