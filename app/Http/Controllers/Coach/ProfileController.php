@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Coach;
 use App\Enums\CoachProfileStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Coach\UpdateCoachProfileRequest;
+use App\Models\CoachContact;
 use App\Models\CoachProfile;
 use App\Models\Sport;
 use Illuminate\Http\RedirectResponse;
@@ -25,6 +26,7 @@ class ProfileController extends Controller
             ->with([
                 'sports:id,name,slug',
                 'services:id,coach_profile_id,name,description,duration_minutes,price,is_active,sort_order',
+                'contacts:id,coach_profile_id,type,label,value,sort_order',
             ])
             ->firstOrFail();
 
@@ -67,12 +69,6 @@ class ProfileController extends Controller
                 'location_province' => $validated['location_province'] ?? null,
                 'location_city_code' => $validated['location_city_code'] ?? null,
                 'location_city' => $validated['location_city'] ?? null,
-                'phone' => $validated['phone'] ?? null,
-                'contact_messenger' => $validated['contact_messenger'] ?? null,
-                'contact_whatsapp' => $validated['contact_whatsapp'] ?? null,
-                'contact_facebook' => $validated['contact_facebook'] ?? null,
-                'contact_instagram' => $validated['contact_instagram'] ?? null,
-                'contact_website' => $validated['contact_website'] ?? null,
                 'booking_mode' => $validated['booking_mode'],
                 'years_experience' => $validated['years_experience'] ?? null,
                 'accepts_online_sessions' => (bool) ($validated['accepts_online_sessions'] ?? false),
@@ -94,6 +90,20 @@ class ProfileController extends Controller
                         'price' => $service['price'],
                         'is_active' => (bool) ($service['is_active'] ?? true),
                         'sort_order' => $index + 1,
+                    ]);
+                });
+
+            $profile->contacts()->delete();
+
+            collect($validated['contacts'] ?? [])
+                ->filter(fn (array $contact): bool => filled($contact['value'] ?? null))
+                ->values()
+                ->each(function (array $contact, int $index) use ($profile): void {
+                    $profile->contacts()->create([
+                        'type' => $contact['type'],
+                        'label' => $contact['type'] === CoachContact::TYPE_OTHER ? ($contact['label'] ?? null) : null,
+                        'value' => $contact['value'],
+                        'sort_order' => $index,
                     ]);
                 });
 

@@ -55,7 +55,6 @@ class UserSeeder extends Seeder
                 'headline' => 'Strength and conditioning coach',
                 'bio' => 'A starter profile for local sports coaching demos.',
                 'location' => 'Local Training Center',
-                'phone' => '555-0100',
                 'years_experience' => 6,
                 'accepts_online_sessions' => true,
                 'status' => CoachProfileStatus::Published,
@@ -83,6 +82,11 @@ class UserSeeder extends Seeder
                 'is_active' => true,
                 'sort_order' => 1,
             ],
+        );
+
+        $profile->contacts()->updateOrCreate(
+            ['type' => 'phone'],
+            ['value' => '555-0100', 'sort_order' => 0],
         );
 
         collect(range(1, 5))->each(fn (int $weekday) => $profile->availability()->updateOrCreate(

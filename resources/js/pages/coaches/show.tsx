@@ -10,7 +10,11 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import { ArrowLeft, BadgeDollarSign, CalendarDays, Clock, Dumbbell, Globe, MapPin, MessageCircle, Monitor, Phone, Send, Star, UserRound } from 'lucide-react';
 import { FormEventHandler, useEffect, useMemo, useState } from 'react';
 
-type ContactChannels = Partial<Record<'phone' | 'messenger' | 'whatsapp' | 'facebook' | 'instagram' | 'website', string>>;
+type ContactChannel = {
+    type: string;
+    label: string;
+    value: string;
+};
 
 type SlotOption = {
     value: string;
@@ -67,7 +71,6 @@ type Coach = {
     headline?: string | null;
     bio?: string | null;
     location?: string | null;
-    phone?: string | null;
     years_experience?: number | null;
     accepts_online_sessions: boolean;
     profile_photo_url?: string | null;
@@ -92,7 +95,7 @@ type ShowProps = {
     navPages: ContentPage[];
     coach: Coach;
     acceptsBookings: boolean;
-    contactChannels: ContactChannels;
+    contactChannels: ContactChannel[];
     openDays: OpenDay[];
     reviewSummary: {
         count: number;
@@ -423,10 +426,7 @@ export default function CoachShow({ branding, navPages, coach, acceptsBookings, 
 
                         <section className="rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
                             <h2 className="text-xl font-semibold tracking-normal">Contact</h2>
-                            <div className="mt-4 grid gap-3 text-sm text-neutral-600 dark:text-neutral-300">
-                                {coach.location && <p>{coach.location}</p>}
-                                {coach.phone && <p>{coach.phone}</p>}
-                            </div>
+                            <div className="mt-4 grid gap-3 text-sm text-neutral-600 dark:text-neutral-300">{coach.location && <p>{coach.location}</p>}</div>
                         </section>
                     </aside>
                 </main>
@@ -436,15 +436,6 @@ export default function CoachShow({ branding, navPages, coach, acceptsBookings, 
         </>
     );
 }
-
-const CONTACT_LABELS: Record<string, string> = {
-    phone: 'Phone',
-    messenger: 'Messenger',
-    whatsapp: 'WhatsApp / Viber',
-    facebook: 'Facebook',
-    instagram: 'Instagram',
-    website: 'Website',
-};
 
 function contactHref(channel: string, value: string) {
     if (channel === 'phone') {
@@ -473,9 +464,8 @@ function contactHref(channel: string, value: string) {
  * Contact details stay hidden until the visitor asks for them, which gives the
  * coach a meaningful "someone wanted to reach me" number instead of raw views.
  */
-function ContactPanel({ slug, channels }: { slug: string; channels: ContactChannels }) {
+function ContactPanel({ slug, channels }: { slug: string; channels: ContactChannel[] }) {
     const [revealed, setRevealed] = useState(false);
-    const entries = Object.entries(channels).filter(([, value]) => Boolean(value)) as [string, string][];
 
     const reveal = () => {
         setRevealed(true);
@@ -495,23 +485,29 @@ function ContactPanel({ slug, channels }: { slug: string; channels: ContactChann
                 This coach arranges sessions directly. Reach out and mention you found them here.
             </p>
 
-            {entries.length === 0 ? (
+            {channels.length === 0 ? (
                 <p className="mt-4 text-sm text-neutral-500">No contact details have been published yet.</p>
             ) : revealed ? (
                 <div className="mt-4 grid gap-2">
-                    {entries.map(([channel, value]) => (
+                    {channels.map((channel, index) => (
                         <a
-                            key={channel}
-                            href={contactHref(channel, value)}
-                            target={channel === 'phone' ? undefined : '_blank'}
+                            key={`${channel.type}-${index}`}
+                            href={contactHref(channel.type, channel.value)}
+                            target={channel.type === 'phone' ? undefined : '_blank'}
                             rel="noreferrer noopener"
                             className="flex items-center justify-between gap-3 rounded-md border border-neutral-200 px-3 py-2 text-sm hover:bg-neutral-50 dark:border-neutral-800 dark:hover:bg-neutral-800"
                         >
                             <span className="inline-flex items-center gap-2 text-neutral-600 dark:text-neutral-300">
-                                {channel === 'phone' ? <Phone className="size-4" /> : channel === 'website' ? <Globe className="size-4" /> : <MessageCircle className="size-4" />}
-                                {CONTACT_LABELS[channel] ?? channel}
+                                {channel.type === 'phone' ? (
+                                    <Phone className="size-4" />
+                                ) : channel.type === 'website' ? (
+                                    <Globe className="size-4" />
+                                ) : (
+                                    <MessageCircle className="size-4" />
+                                )}
+                                {channel.label}
                             </span>
-                            <span className="truncate font-medium">{value}</span>
+                            <span className="truncate font-medium">{channel.value}</span>
                         </a>
                     ))}
                 </div>

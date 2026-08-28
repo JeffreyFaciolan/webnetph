@@ -9,11 +9,11 @@ function contactCoachProfile(array $attributes = []): CoachProfile
 {
     [, $profile] = bookableCoachProfile();
 
-    $profile->update([
-        'booking_mode' => BookingMode::Contact,
-        'phone' => '0917 000 0000',
-        'contact_messenger' => 'm.me/demo-coach',
-        ...$attributes,
+    $profile->update(['booking_mode' => BookingMode::Contact, ...$attributes]);
+
+    $profile->contacts()->createMany([
+        ['type' => 'phone', 'value' => '0917 000 0000', 'sort_order' => 0],
+        ['type' => 'messenger', 'value' => 'm.me/demo-coach', 'sort_order' => 1],
     ]);
 
     return $profile->refresh();
@@ -28,8 +28,10 @@ it('shows contact details instead of the booking form for contact-mode coaches',
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->where('acceptsBookings', false)
-            ->where('contactChannels.phone', '0917 000 0000')
-            ->where('contactChannels.messenger', 'm.me/demo-coach')
+            ->where('contactChannels.0.type', 'phone')
+            ->where('contactChannels.0.value', '0917 000 0000')
+            ->where('contactChannels.1.type', 'messenger')
+            ->where('contactChannels.1.value', 'm.me/demo-coach')
             ->where('openDays', []));
 });
 
@@ -80,7 +82,8 @@ it('counts contact reveals and returns the channels', function () {
 
     $this->postJson(route('coaches.contact', $profile->slug))
         ->assertOk()
-        ->assertJsonPath('data.phone', '0917 000 0000');
+        ->assertJsonPath('data.0.type', 'phone')
+        ->assertJsonPath('data.0.value', '0917 000 0000');
 
     $this->postJson(route('coaches.contact', $profile->slug))->assertOk();
 
@@ -137,5 +140,5 @@ it('requires a contact method before publishing a contact-only profile', functio
             'services' => [],
             'publish' => true,
         ])
-        ->assertSessionHasErrors('phone');
+        ->assertSessionHasErrors('contacts');
 });

@@ -34,12 +34,6 @@ class CoachProfile extends Model
         'location_province',
         'location_city_code',
         'location_city',
-        'phone',
-        'contact_messenger',
-        'contact_whatsapp',
-        'contact_facebook',
-        'contact_instagram',
-        'contact_website',
         'years_experience',
         'accepts_online_sessions',
         'booking_mode',
@@ -93,6 +87,11 @@ class CoachProfile extends Model
         return $this->hasMany(CoachService::class)->ordered();
     }
 
+    public function contacts(): HasMany
+    {
+        return $this->hasMany(CoachContact::class)->ordered();
+    }
+
     public function availability(): HasMany
     {
         return $this->hasMany(CoachAvailability::class)->ordered();
@@ -119,18 +118,20 @@ class CoachProfile extends Model
     }
 
     /**
-     * @return array<string, string>
+     * @return array<int, array{type: string, label: string, value: string}>
      */
     public function contactChannels(): array
     {
-        return collect([
-            'phone' => $this->phone,
-            'messenger' => $this->contact_messenger,
-            'whatsapp' => $this->contact_whatsapp,
-            'facebook' => $this->contact_facebook,
-            'instagram' => $this->contact_instagram,
-            'website' => $this->contact_website,
-        ])->filter(fn (?string $value): bool => filled($value))->all();
+        return $this->contacts()
+            ->get()
+            ->filter(fn (CoachContact $contact): bool => filled($contact->value))
+            ->map(fn (CoachContact $contact): array => [
+                'type' => $contact->type,
+                'label' => $contact->displayLabel(),
+                'value' => $contact->value,
+            ])
+            ->values()
+            ->all();
     }
 
     public function reviews(): HasMany

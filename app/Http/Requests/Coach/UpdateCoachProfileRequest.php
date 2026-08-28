@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Coach;
 
 use App\Enums\BookingMode;
+use App\Models\CoachContact;
 use App\Models\CoachProfile;
 use App\Models\Sport;
 use Illuminate\Foundation\Http\FormRequest;
@@ -39,12 +40,12 @@ class UpdateCoachProfileRequest extends FormRequest
             'location_province' => ['nullable', 'string', 'max:255', 'required_with:location_province_code'],
             'location_city_code' => ['nullable', 'string', 'max:20', 'required_with:location_city'],
             'location_city' => ['nullable', 'string', 'max:255', 'required_with:location_city_code'],
-            'phone' => ['nullable', 'string', 'max:40'],
-            'contact_messenger' => ['nullable', 'string', 'max:255'],
-            'contact_whatsapp' => ['nullable', 'string', 'max:40'],
-            'contact_facebook' => ['nullable', 'url', 'max:255'],
-            'contact_instagram' => ['nullable', 'url', 'max:255'],
-            'contact_website' => ['nullable', 'url', 'max:255'],
+            'contacts' => ['array'],
+            'contacts.*.type' => ['required', Rule::in(CoachContact::types())],
+            'contacts.*.label' => ['nullable', 'string', 'max:255'],
+            // Blank rows (a type picked but nothing typed yet) are dropped
+            // on save rather than rejected — see ProfileController::update().
+            'contacts.*.value' => ['nullable', 'string', 'max:255'],
             'booking_mode' => ['required', Rule::enum(BookingMode::class)],
             'years_experience' => ['nullable', 'integer', 'min:0', 'max:80'],
             'accepts_online_sessions' => ['boolean'],
@@ -110,11 +111,10 @@ class UpdateCoachProfileRequest extends FormRequest
                     $validator->errors()->add('services', 'Add at least one active service before publishing.');
                 }
 
-                $contactFields = ['phone', 'contact_messenger', 'contact_whatsapp', 'contact_facebook', 'contact_instagram', 'contact_website'];
-                $hasContactChannel = collect($contactFields)->contains(fn (string $field): bool => filled($this->input($field)));
+                $hasContactChannel = collect($this->input('contacts', []))->contains(fn (array $contact): bool => filled($contact['value'] ?? null));
 
                 if ($this->input('booking_mode') === BookingMode::Contact->value && ! $hasContactChannel) {
-                    $validator->errors()->add('phone', 'Add at least one contact method before publishing a contact-only profile.');
+                    $validator->errors()->add('contacts', 'Add at least one contact method before publishing a contact-only profile.');
                 }
 
                 if (! $this->user()?->coachProfile?->hasActiveAccess()) {

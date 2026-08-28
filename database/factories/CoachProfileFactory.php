@@ -30,7 +30,6 @@ class CoachProfileFactory extends Factory
             'headline' => fake()->sentence(6),
             'bio' => fake()->paragraph(),
             'location' => fake()->city(),
-            'phone' => fake()->phoneNumber(),
             'years_experience' => fake()->numberBetween(1, 20),
             'accepts_online_sessions' => fake()->boolean(),
             'status' => CoachProfileStatus::Draft,

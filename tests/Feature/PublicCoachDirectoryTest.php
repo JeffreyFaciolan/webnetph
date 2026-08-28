@@ -179,7 +179,6 @@ it('shows a published coach public profile', function () {    $this->withoutVite
         'slug' => 'coach-serena',
         'display_name' => 'Coach Serena',
         'headline' => 'Tennis footwork coach',
-        'phone' => '555-3333',
     ], $sport);
 
     $this->get(route('coaches.show', 'coach-serena'))

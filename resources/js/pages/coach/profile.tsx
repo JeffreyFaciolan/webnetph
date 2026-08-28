@@ -46,6 +46,25 @@ type CoachService = {
     is_active: boolean;
 };
 
+type CoachContactType = 'phone' | 'messenger' | 'whatsapp' | 'facebook' | 'instagram' | 'website' | 'other';
+
+type CoachContact = {
+    id?: number;
+    type: CoachContactType;
+    label?: string | null;
+    value: string;
+};
+
+const CONTACT_TYPES: { value: CoachContactType; label: string; placeholder: string }[] = [
+    { value: 'phone', label: 'Phone', placeholder: '0917 000 0000' },
+    { value: 'messenger', label: 'Messenger', placeholder: 'm.me/yourname or username' },
+    { value: 'whatsapp', label: 'WhatsApp / Viber', placeholder: '+63 917 000 0000' },
+    { value: 'facebook', label: 'Facebook page', placeholder: 'https://facebook.com/...' },
+    { value: 'instagram', label: 'Instagram', placeholder: 'https://instagram.com/...' },
+    { value: 'website', label: 'Website', placeholder: 'https://...' },
+    { value: 'other', label: 'Other', placeholder: 'https://... or a handle' },
+];
+
 type CoachProfile = {
     id: number;
     display_name: string;
@@ -57,12 +76,6 @@ type CoachProfile = {
     location_province?: string | null;
     location_city_code?: string | null;
     location_city?: string | null;
-    phone?: string | null;
-    contact_messenger?: string | null;
-    contact_whatsapp?: string | null;
-    contact_facebook?: string | null;
-    contact_instagram?: string | null;
-    contact_website?: string | null;
     booking_mode?: string | null;
     years_experience?: number | null;
     accepts_online_sessions: boolean;
@@ -73,6 +86,7 @@ type CoachProfile = {
     published_at?: string | null;
     sports: Sport[];
     services: CoachService[];
+    contacts: CoachContact[];
 };
 
 type ProfileForm = {
@@ -85,24 +99,20 @@ type ProfileForm = {
     location_province: string;
     location_city_code: string;
     location_city: string;
-    phone: string;
-    contact_messenger: string;
-    contact_whatsapp: string;
-    contact_facebook: string;
-    contact_instagram: string;
-    contact_website: string;
     booking_mode: string;
     years_experience: string;
     accepts_online_sessions: boolean;
     profile_photo: File | null;
     sport_ids: number[];
     services: CoachService[];
+    contacts: CoachContact[];
     publish: boolean;
     _method?: string;
 };
 
 export default function CoachProfilePage({ profile, sports, completionIssues }: { profile: CoachProfile; sports: Sport[]; completionIssues: string[] }) {
     const initialServices = profile.services.length > 0 ? profile.services : [emptyService()];
+    const initialContacts = profile.contacts.length > 0 ? profile.contacts : [emptyContact()];
     const { data, setData, post, processing, errors, transform } = useForm<ProfileForm>({
         display_name: profile.display_name ?? '',
         slug: profile.slug ?? '',
@@ -113,12 +123,6 @@ export default function CoachProfilePage({ profile, sports, completionIssues }: 
         location_province: profile.location_province ?? '',
         location_city_code: profile.location_city_code ?? '',
         location_city: profile.location_city ?? '',
-        phone: profile.phone ?? '',
-        contact_messenger: profile.contact_messenger ?? '',
-        contact_whatsapp: profile.contact_whatsapp ?? '',
-        contact_facebook: profile.contact_facebook ?? '',
-        contact_instagram: profile.contact_instagram ?? '',
-        contact_website: profile.contact_website ?? '',
         booking_mode: profile.booking_mode ?? 'contact',
         years_experience: profile.years_experience?.toString() ?? '',
         accepts_online_sessions: profile.accepts_online_sessions ?? false,
@@ -131,6 +135,12 @@ export default function CoachProfilePage({ profile, sports, completionIssues }: 
             duration_minutes: service.duration_minutes ?? '',
             price: service.price ?? '',
             is_active: service.is_active ?? true,
+        })),
+        contacts: initialContacts.map((contact) => ({
+            id: contact.id,
+            type: contact.type,
+            label: contact.label ?? '',
+            value: contact.value ?? '',
         })),
         publish: profile.status === 'published',
     });
@@ -166,6 +176,18 @@ export default function CoachProfilePage({ profile, sports, completionIssues }: 
     const removeService = (index: number) => {
         const nextServices = data.services.filter((_, serviceIndex) => serviceIndex !== index);
         setData('services', nextServices.length > 0 ? nextServices : [emptyService()]);
+    };
+
+    const updateContact = (index: number, field: keyof CoachContact, value: string) => {
+        setData(
+            'contacts',
+            data.contacts.map((contact, contactIndex) => (contactIndex === index ? { ...contact, [field]: value } : contact)),
+        );
+    };
+
+    const removeContact = (index: number) => {
+        const nextContacts = data.contacts.filter((_, contactIndex) => contactIndex !== index);
+        setData('contacts', nextContacts.length > 0 ? nextContacts : [emptyContact()]);
     };
 
     return (
@@ -280,50 +302,72 @@ export default function CoachProfilePage({ profile, sports, completionIssues }: 
                             </div>
                             <InputError message={errors.booking_mode} className="mt-3" />
 
-                            <div className="mt-4 grid gap-4 md:grid-cols-2">
-                                <Field label="Phone" error={errors.phone}>
-                                    <Input value={data.phone} onChange={(event) => setData('phone', event.target.value)} disabled={processing} placeholder="0917 000 0000" />
-                                </Field>
-                                <Field label="Messenger" error={errors.contact_messenger}>
-                                    <Input
-                                        value={data.contact_messenger}
-                                        onChange={(event) => setData('contact_messenger', event.target.value)}
-                                        disabled={processing}
-                                        placeholder="m.me/yourname or username"
-                                    />
-                                </Field>
-                                <Field label="WhatsApp / Viber" error={errors.contact_whatsapp}>
-                                    <Input
-                                        value={data.contact_whatsapp}
-                                        onChange={(event) => setData('contact_whatsapp', event.target.value)}
-                                        disabled={processing}
-                                        placeholder="+63 917 000 0000"
-                                    />
-                                </Field>
-                                <Field label="Facebook page" error={errors.contact_facebook}>
-                                    <Input
-                                        value={data.contact_facebook}
-                                        onChange={(event) => setData('contact_facebook', event.target.value)}
-                                        disabled={processing}
-                                        placeholder="https://facebook.com/..."
-                                    />
-                                </Field>
-                                <Field label="Instagram" error={errors.contact_instagram}>
-                                    <Input
-                                        value={data.contact_instagram}
-                                        onChange={(event) => setData('contact_instagram', event.target.value)}
-                                        disabled={processing}
-                                        placeholder="https://instagram.com/..."
-                                    />
-                                </Field>
-                                <Field label="Website" error={errors.contact_website}>
-                                    <Input
-                                        value={data.contact_website}
-                                        onChange={(event) => setData('contact_website', event.target.value)}
-                                        disabled={processing}
-                                        placeholder="https://..."
-                                    />
-                                </Field>
+                            <div className="mt-6 flex items-center justify-between gap-3">
+                                <h3 className="text-sm font-semibold">Contact methods</h3>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => setData('contacts', [...data.contacts, emptyContact()])}
+                                    disabled={processing}
+                                >
+                                    <Plus />
+                                    Add
+                                </Button>
+                            </div>
+                            <InputError message={errors.contacts} className="mt-2" />
+                            <div className="mt-3 flex flex-col gap-3">
+                                {data.contacts.map((contact, index) => {
+                                    const typeOption = CONTACT_TYPES.find((option) => option.value === contact.type);
+
+                                    return (
+                                        <div key={index} className="border-border rounded-lg border p-3">
+                                            <div className="grid gap-3 md:grid-cols-[200px_minmax(0,1fr)_40px] md:items-start">
+                                                <Field label="Type">
+                                                    <Select
+                                                        value={contact.type}
+                                                        onValueChange={(value) => updateContact(index, 'type', value)}
+                                                        disabled={processing}
+                                                    >
+                                                        <SelectTrigger className="w-full">
+                                                            <SelectValue />
+                                                        </SelectTrigger>
+                                                        <SelectContent>
+                                                            {CONTACT_TYPES.map((option) => (
+                                                                <SelectItem key={option.value} value={option.value}>
+                                                                    {option.label}
+                                                                </SelectItem>
+                                                            ))}
+                                                        </SelectContent>
+                                                    </Select>
+                                                </Field>
+                                                <Field label={typeOption?.label ?? 'Value'} error={fieldError(errors, `contacts.${index}.value`)}>
+                                                    <Input
+                                                        value={contact.value}
+                                                        onChange={(event) => updateContact(index, 'value', event.target.value)}
+                                                        disabled={processing}
+                                                        placeholder={typeOption?.placeholder}
+                                                    />
+                                                </Field>
+                                                <Button type="button" variant="ghost" size="icon" className="mt-6" onClick={() => removeContact(index)} disabled={processing}>
+                                                    <Trash2 />
+                                                </Button>
+                                            </div>
+                                            {contact.type === 'other' && (
+                                                <div className="mt-3">
+                                                    <Field label="Custom label" error={fieldError(errors, `contacts.${index}.label`)}>
+                                                        <Input
+                                                            value={contact.label ?? ''}
+                                                            onChange={(event) => updateContact(index, 'label', event.target.value)}
+                                                            disabled={processing}
+                                                            placeholder="e.g. TikTok"
+                                                        />
+                                                    </Field>
+                                                </div>
+                                            )}
+                                        </div>
+                                    );
+                                })}
                             </div>
                         </section>
 
@@ -659,6 +703,14 @@ function emptyService(): CoachService {
         duration_minutes: '',
         price: '',
         is_active: true,
+    };
+}
+
+function emptyContact(): CoachContact {
+    return {
+        type: 'phone',
+        label: '',
+        value: '',
     };
 }
 
