@@ -169,7 +169,7 @@ export default function Welcome({ branding, homePage, navPages, coaches }: Welco
                                                         {coach.services[0].name}
                                                     </div>
                                                     <p className="mt-1 text-neutral-600 dark:text-neutral-300">
-                                                        {coach.services[0].duration_minutes} min � {formatMoney(coach.services[0].price)}
+                                                        {coach.services[0].duration_minutes} min · {formatMoney(coach.services[0].price)}
                                                     </p>
                                                 </div>
                                             )}

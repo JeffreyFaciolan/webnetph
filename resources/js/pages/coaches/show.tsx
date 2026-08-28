@@ -188,9 +188,11 @@ export default function CoachShow({ branding, navPages, coach, acceptsBookings, 
             </Head>
             <div className="min-h-screen bg-neutral-50 text-neutral-950 dark:bg-neutral-950 dark:text-neutral-50">
                 {preview && (
-                    <div className="sticky top-0 z-40 flex flex-wrap items-center justify-center gap-2 bg-amber-500 px-4 py-2 text-center text-sm font-medium text-amber-950">
-                        <Eye className="size-4" />
-                        Preview mode — this is how your public profile looks{coach.published_at ? '' : ' once published'}.
+                    <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 bg-amber-500 px-4 py-2 text-center text-sm font-medium text-amber-950">
+                        <Eye className="size-4 shrink-0" />
+                        <span>
+                            Preview mode — this is how your public profile looks{coach.published_at ? '' : ' once published'}.
+                        </span>
                         <Link href={route('coach.profile.edit')} className="underline underline-offset-2">
                             Back to editor
                         </Link>
@@ -198,17 +200,17 @@ export default function CoachShow({ branding, navPages, coach, acceptsBookings, 
                 )}
                 <SiteHeader branding={branding} navPages={navPages} />
 
-                <main className="mx-auto grid w-full max-w-7xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:px-8">
+                <main className="mx-auto grid w-full max-w-7xl gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:px-8">
                     <div className="grid gap-6">
                         <section className="overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
                             {coach.profile_photo_url ? (
-                                <img src={coach.profile_photo_url} alt={coach.display_name} className="aspect-[16/7] w-full object-cover" />
+                                <img src={coach.profile_photo_url} alt={coach.display_name} className="aspect-[4/3] w-full object-cover sm:aspect-[16/7]" />
                             ) : (
-                                <div className="grid aspect-[16/7] place-items-center bg-neutral-100 dark:bg-neutral-800">
+                                <div className="grid aspect-[4/3] place-items-center bg-neutral-100 sm:aspect-[16/7] dark:bg-neutral-800">
                                     <UserRound className="size-14 text-neutral-400" />
                                 </div>
                             )}
-                            <div className="p-6">
+                            <div className="p-4 sm:p-6">
                                 <Button asChild variant="outline" size="sm">
                                     <Link href={route('coaches.index')} prefetch>
                                         <ArrowLeft />
@@ -223,8 +225,8 @@ export default function CoachShow({ branding, navPages, coach, acceptsBookings, 
                                         </Badge>
                                     ))}
                                 </div>
-                                <h1 className="mt-5 text-4xl font-semibold tracking-normal sm:text-5xl">{coach.display_name}</h1>
-                                <p className="mt-4 max-w-3xl text-lg leading-8 text-neutral-700 dark:text-neutral-200">{coach.headline}</p>
+                                <h1 className="mt-5 text-3xl font-semibold tracking-normal sm:text-4xl lg:text-5xl">{coach.display_name}</h1>
+                                <p className="mt-4 max-w-3xl text-base leading-7 text-neutral-700 sm:text-lg sm:leading-8 dark:text-neutral-200">{coach.headline}</p>
                                 <div className="mt-6 flex flex-wrap gap-4 text-sm text-neutral-600 dark:text-neutral-300">
                                     {reviewSummary.count > 0 && (
                                         <span className="inline-flex items-center gap-2">
@@ -260,14 +262,14 @@ export default function CoachShow({ branding, navPages, coach, acceptsBookings, 
                             </div>
                         </section>
 
-                        <section className="rounded-lg border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900">
+                        <section className="rounded-lg border border-neutral-200 bg-white p-4 sm:p-6 dark:border-neutral-800 dark:bg-neutral-900">
                             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
                                 <div>
                                     <div className="flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-300">
                                         <Star className="size-4 fill-amber-400 text-amber-400" />
                                         Verified reviews
                                     </div>
-                                    <h2 className="mt-1 text-2xl font-semibold tracking-normal">What students say</h2>
+                                    <h2 className="mt-1 text-xl font-semibold tracking-normal sm:text-2xl">What students say</h2>
                                 </div>
                                 {reviewSummary.count > 0 && <Badge variant="secondary">{reviewSummary.average} / 5 average</Badge>}
                             </div>
@@ -298,9 +300,12 @@ export default function CoachShow({ branding, navPages, coach, acceptsBookings, 
                         </section>
                     </div>
 
-                    <aside className="flex flex-col gap-4">
+                    {/* On mobile the booking/contact panel and other practical details
+                        appear before the bio and reviews, since that's the primary
+                        reason a visitor lands here; at lg+ it sits in its own column. */}
+                    <aside className="order-first flex flex-col gap-4 lg:order-none">
                         {acceptsBookings ? (
-                            <section className="rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
+                            <section className="rounded-lg border border-neutral-200 bg-white p-4 sm:p-5 dark:border-neutral-800 dark:bg-neutral-900">
                                 <h2 className="text-xl font-semibold tracking-normal">Request a Booking</h2>
                                 <form className="mt-4 grid gap-4" onSubmit={submit}>
                                 <div className="grid gap-2">
@@ -391,7 +396,7 @@ export default function CoachShow({ branding, navPages, coach, acceptsBookings, 
                         )}
 
                         {acceptsBookings && (
-                            <section className="rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
+                            <section className="rounded-lg border border-neutral-200 bg-white p-4 sm:p-5 dark:border-neutral-800 dark:bg-neutral-900">
                                 <h2 className="text-xl font-semibold tracking-normal">Availability</h2>
                                 <div className="mt-4 grid gap-2 text-sm text-neutral-600 dark:text-neutral-300">
                                     {coach.availability.length > 0 ? (
@@ -410,7 +415,7 @@ export default function CoachShow({ branding, navPages, coach, acceptsBookings, 
                             </section>
                         )}
 
-                        <section className="rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
+                        <section className="rounded-lg border border-neutral-200 bg-white p-4 sm:p-5 dark:border-neutral-800 dark:bg-neutral-900">
                             <h2 className="text-xl font-semibold tracking-normal">Services</h2>
                             <div className="mt-4 grid gap-3">
                                 {coach.services.map((service) => (
@@ -434,7 +439,7 @@ export default function CoachShow({ branding, navPages, coach, acceptsBookings, 
                             </div>
                         </section>
 
-                        <section className="rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
+                        <section className="rounded-lg border border-neutral-200 bg-white p-4 sm:p-5 dark:border-neutral-800 dark:bg-neutral-900">
                             <h2 className="text-xl font-semibold tracking-normal">Contact</h2>
                             <div className="mt-4 grid gap-3 text-sm text-neutral-600 dark:text-neutral-300">{coach.location && <p>{coach.location}</p>}</div>
                         </section>
@@ -489,7 +494,7 @@ function ContactPanel({ slug, channels }: { slug: string; channels: ContactChann
     };
 
     return (
-        <section className="rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
+        <section className="rounded-lg border border-neutral-200 bg-white p-4 sm:p-5 dark:border-neutral-800 dark:bg-neutral-900">
             <h2 className="text-xl font-semibold tracking-normal">Contact this coach</h2>
             <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-300">
                 This coach arranges sessions directly. Reach out and mention you found them here.

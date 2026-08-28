@@ -1,8 +1,10 @@
 import AppearanceToggleDropdown from '@/components/appearance-dropdown';
 import { Button } from '@/components/ui/button';
+import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { type ContentPage, type SharedData, type SiteBranding } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { Dumbbell, Search, UserPlus } from 'lucide-react';
+import { Dumbbell, Menu, Search, UserPlus } from 'lucide-react';
+import { useState } from 'react';
 
 type SiteHeaderProps = {
     branding: SiteBranding;
@@ -11,10 +13,17 @@ type SiteHeaderProps = {
 
 export function SiteHeader({ branding, navPages }: SiteHeaderProps) {
     const { auth } = usePage<SharedData>().props;
+    const [menuOpen, setMenuOpen] = useState(false);
+
+    const navLinks = [
+        { label: 'Home', href: route('home') },
+        { label: 'Coaches', href: route('coaches.index') },
+        ...navPages.map((page) => ({ label: page.nav_label ?? page.title, href: route('pages.show', page.slug) })),
+    ];
 
     return (
         <header className="sticky top-0 z-30 border-b border-neutral-200 bg-white/95 backdrop-blur dark:border-neutral-800 dark:bg-neutral-950/95">
-            <div className="mx-auto flex min-h-18 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+            <div className="mx-auto flex min-h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:min-h-18 sm:px-6 lg:px-8">
                 <Link href={route('home')} className="flex min-w-0 items-center gap-3 font-semibold">
                     {branding.logo_url ? (
                         <img src={branding.logo_url} alt="" className="h-10 w-auto max-w-12 shrink-0 object-contain" />
@@ -27,20 +36,10 @@ export function SiteHeader({ branding, navPages }: SiteHeaderProps) {
                 </Link>
 
                 <nav className="hidden items-center gap-1 md:flex">
-                    <Button asChild variant="ghost" size="sm">
-                        <Link href={route('home')} prefetch>
-                            Home
-                        </Link>
-                    </Button>
-                    <Button asChild variant="ghost" size="sm">
-                        <Link href={route('coaches.index')} prefetch>
-                            Coaches
-                        </Link>
-                    </Button>
-                    {navPages.map((page) => (
-                        <Button key={page.slug} asChild variant="ghost" size="sm">
-                            <Link href={route('pages.show', page.slug)} prefetch>
-                                {page.nav_label ?? page.title}
+                    {navLinks.map((link) => (
+                        <Button key={link.label} asChild variant="ghost" size="sm">
+                            <Link href={link.href} prefetch>
+                                {link.label}
                             </Link>
                         </Button>
                     ))}
@@ -63,14 +62,76 @@ export function SiteHeader({ branding, navPages }: SiteHeaderProps) {
                     )}
                     <AppearanceToggleDropdown />
                     {auth.user ? (
-                        <Button asChild variant="outline" size="sm">
+                        <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex">
                             <Link href={route('dashboard')}>Dashboard</Link>
                         </Button>
                     ) : (
-                        <Button asChild variant="outline" size="sm">
+                        <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex">
                             <Link href={route('login')}>Login</Link>
                         </Button>
                     )}
+
+                    <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+                        <SheetTrigger asChild>
+                            <Button variant="outline" size="icon" className="md:hidden">
+                                <Menu />
+                                <span className="sr-only">Open menu</span>
+                            </Button>
+                        </SheetTrigger>
+                        <SheetContent side="right" className="flex w-72 flex-col gap-0">
+                            <SheetHeader>
+                                <SheetTitle className="flex items-center gap-2">
+                                    {branding.logo_url ? (
+                                        <img src={branding.logo_url} alt="" className="h-8 w-auto max-w-10 object-contain" />
+                                    ) : (
+                                        <span
+                                            className="grid size-8 shrink-0 place-items-center rounded-md text-white"
+                                            style={{ backgroundColor: branding.primary_color }}
+                                        >
+                                            <Dumbbell className="size-4" />
+                                        </span>
+                                    )}
+                                    <span className="truncate">{branding.site_name}</span>
+                                </SheetTitle>
+                            </SheetHeader>
+
+                            <nav className="flex flex-col gap-1 px-6">
+                                {navLinks.map((link) => (
+                                    <SheetClose asChild key={link.label}>
+                                        <Link href={link.href} prefetch className="rounded-md px-3 py-2.5 text-sm font-medium hover:bg-neutral-100 dark:hover:bg-neutral-800">
+                                            {link.label}
+                                        </Link>
+                                    </SheetClose>
+                                ))}
+                            </nav>
+
+                            <div className="mt-auto flex flex-col gap-2 border-t border-neutral-200 p-6 dark:border-neutral-800">
+                                <SheetClose asChild>
+                                    <Button asChild style={{ backgroundColor: branding.primary_color }}>
+                                        <Link href={route('coaches.index')} prefetch>
+                                            <Search />
+                                            Find Coaches
+                                        </Link>
+                                    </Button>
+                                </SheetClose>
+                                {!auth.user && (
+                                    <SheetClose asChild>
+                                        <Button asChild variant="outline">
+                                            <Link href={route('register')} prefetch>
+                                                <UserPlus />
+                                                Join as Coach
+                                            </Link>
+                                        </Button>
+                                    </SheetClose>
+                                )}
+                                <SheetClose asChild>
+                                    <Button asChild variant="outline">
+                                        {auth.user ? <Link href={route('dashboard')}>Dashboard</Link> : <Link href={route('login')}>Login</Link>}
+                                    </Button>
+                                </SheetClose>
+                            </div>
+                        </SheetContent>
+                    </Sheet>
                 </div>
             </div>
         </header>

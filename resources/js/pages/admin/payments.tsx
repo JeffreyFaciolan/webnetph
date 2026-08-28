@@ -155,7 +155,7 @@ export default function AdminPayments({ summary, payments, statusOptions }: Admi
                                         </td>
                                         <td className="px-4 py-3 align-top">
                                             <p className="font-medium">{payment.plan_name}</p>
-                                            <p className="text-muted-foreground mt-1 text-xs">{payment.duration_days} days � {formatMoney(payment.plan_price)}</p>
+                                            <p className="text-muted-foreground mt-1 text-xs">{payment.duration_days} days · {formatMoney(payment.plan_price)}</p>
                                         </td>
                                         <td className="px-4 py-3 align-top">
                                             <p className="font-medium">{formatMoney(payment.amount)}</p>
@@ -208,7 +208,7 @@ function ReviewDialog({ payment }: { payment: Payment }) {
             <DialogContent className="sm:max-w-2xl">
                 <DialogHeader>
                     <DialogTitle>{payment.coach_profile.display_name}</DialogTitle>
-                    <DialogDescription>{payment.plan_name} � {formatMoney(payment.amount)} � {payment.payment_method_name ?? 'Manual payment'}</DialogDescription>
+                    <DialogDescription>{payment.plan_name} · {formatMoney(payment.amount)} · {payment.payment_method_name ?? 'Manual payment'}</DialogDescription>
                 </DialogHeader>
                 <div className="grid gap-4 md:grid-cols-2">
                     <section className="rounded-lg border p-4 text-sm">

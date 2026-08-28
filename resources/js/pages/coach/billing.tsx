@@ -206,7 +206,7 @@ export default function CoachBilling({ profile, plans, paymentMethods, payments 
                                 {selectedMethod?.account_number && <p>{selectedMethod.account_number}</p>}
                                 {selectedMethod?.instructions && <p className="leading-6">{selectedMethod.instructions}</p>}
                             </div>
-                            {selectedPlan && <Badge variant="outline" className="mt-4">{formatMoney(selectedPlan.price)} � {selectedPlan.duration_days} days</Badge>}
+                            {selectedPlan && <Badge variant="outline" className="mt-4">{formatMoney(selectedPlan.price)} · {selectedPlan.duration_days} days</Badge>}
                         </section>
                         <section className="border-sidebar-border/70 bg-background dark:border-sidebar-border rounded-lg border p-4">
                             <div className="text-muted-foreground flex items-center gap-2 text-sm"><CalendarDays className="size-4" />Current access</div>

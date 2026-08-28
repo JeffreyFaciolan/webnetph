@@ -90,19 +90,19 @@ export default function CoachDirectory({ branding, navPages, coaches, sports, fi
 
                 <main>
                     <section className="border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950">
-                        <div className="mx-auto grid w-full max-w-7xl gap-6 px-4 py-10 sm:px-6 lg:px-8">
+                        <div className="mx-auto grid w-full max-w-7xl gap-6 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
                             <div className="max-w-3xl">
                                 <Badge variant="secondary" className="w-fit">
                                     Coach directory
                                 </Badge>
-                                <h1 className="mt-4 text-4xl font-semibold tracking-normal sm:text-5xl">Find a sports coach</h1>
+                                <h1 className="mt-4 text-3xl font-semibold tracking-normal sm:text-4xl lg:text-5xl">Find a sports coach</h1>
                                 <p className="mt-4 text-base leading-7 text-neutral-600 dark:text-neutral-300">
                                     Browse published coach profiles, compare services, and find a match by sport or training format.
                                 </p>
                             </div>
 
-                            <form onSubmit={submit} className="grid gap-3 rounded-lg border border-neutral-200 bg-neutral-50 p-3 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_repeat(4,minmax(0,150px))_130px_auto] dark:border-neutral-800 dark:bg-neutral-900">
-                                <div className="relative">
+                            <form onSubmit={submit} className="grid gap-3 rounded-lg border border-neutral-200 bg-neutral-50 p-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_repeat(4,minmax(0,150px))_130px_auto] dark:border-neutral-800 dark:bg-neutral-900">
+                                <div className="relative sm:col-span-2 xl:col-span-1">
                                     <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-neutral-500" />
                                     <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search coaches" className="pl-9" />
                                 </div>
@@ -163,7 +163,7 @@ export default function CoachDirectory({ branding, navPages, coaches, sports, fi
                                     <input type="checkbox" checked={online} onChange={(event) => setOnline(event.target.checked)} className="size-4" />
                                     Online
                                 </label>
-                                <Button type="submit">
+                                <Button type="submit" className="sm:col-span-2 xl:col-span-1">
                                     <SlidersHorizontal />
                                     Filter
                                 </Button>
@@ -171,10 +171,10 @@ export default function CoachDirectory({ branding, navPages, coaches, sports, fi
                         </div>
                     </section>
 
-                    <section className="mx-auto grid w-full max-w-7xl gap-5 px-4 py-10 sm:px-6 lg:px-8">
+                    <section className="mx-auto grid w-full max-w-7xl gap-5 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
                         <div className="flex items-center justify-between gap-4">
                             <div>
-                                <h2 className="text-2xl font-semibold tracking-normal">Published coaches</h2>
+                                <h2 className="text-xl font-semibold tracking-normal sm:text-2xl">Published coaches</h2>
                                 <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-300">{coaches.total} visible profiles</p>
                             </div>
                             <Badge variant="outline">
@@ -184,7 +184,10 @@ export default function CoachDirectory({ branding, navPages, coaches, sports, fi
 
                         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                             {coaches.data.map((coach) => (
-                                <article key={coach.id} className="flex min-h-[420px] flex-col overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+                                <article
+                                    key={coach.id}
+                                    className="flex flex-col overflow-hidden rounded-lg border border-neutral-200 bg-white md:min-h-[420px] dark:border-neutral-800 dark:bg-neutral-900"
+                                >
                                     {coach.profile_photo_url ? (
                                         <img src={coach.profile_photo_url} alt={coach.display_name} className="aspect-video w-full object-cover" />
                                     ) : (
@@ -226,7 +229,7 @@ export default function CoachDirectory({ branding, navPages, coaches, sports, fi
                                                         {coach.services[0].name}
                                                     </div>
                                                     <p className="mt-1 text-neutral-600 dark:text-neutral-300">
-                                                        {coach.services[0].duration_minutes} min � {formatMoney(coach.services[0].price)}
+                                                        {coach.services[0].duration_minutes} min · {formatMoney(coach.services[0].price)}
                                                     </p>
                                                 </div>
                                             )}
