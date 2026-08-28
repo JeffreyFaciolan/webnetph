@@ -30,12 +30,12 @@ type Plan = {
     payments_count: number;
 };
 
-export default function AdminPlans({ plans }: { plans: Plan[] }) {
+function AdminPlans({ plans }: { plans: Plan[] }) {
     const { flash } = usePage<SharedData>().props;
     const { formatMoney } = usePlatformFormat();
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <>
             <Head title="Subscription plans" />
             <div className="flex h-full flex-1 flex-col gap-4 p-4">
                 <div className="border-sidebar-border/70 bg-background dark:border-sidebar-border rounded-lg border p-4">
@@ -58,7 +58,9 @@ export default function AdminPlans({ plans }: { plans: Plan[] }) {
                         />
                     </div>
                     {flash?.success && (
-                        <p className="mt-3 rounded-lg bg-green-50 p-3 text-sm text-green-700 dark:bg-green-950/30 dark:text-green-300">{flash.success}</p>
+                        <p className="mt-3 rounded-lg bg-green-50 p-3 text-sm text-green-700 dark:bg-green-950/30 dark:text-green-300">
+                            {flash.success}
+                        </p>
                     )}
                 </div>
 
@@ -126,9 +128,13 @@ export default function AdminPlans({ plans }: { plans: Plan[] }) {
                     </table>
                 </div>
             </div>
-        </AppLayout>
+        </>
     );
 }
+
+AdminPlans.layout = (page: React.ReactNode) => <AppLayout breadcrumbs={breadcrumbs}>{page}</AppLayout>;
+
+export default AdminPlans;
 
 function PlanDialog({ plan, trigger }: { plan?: Plan; trigger: ReactNode }) {
     const { data, setData, post, put, processing, errors, reset } = useForm({
@@ -169,7 +175,14 @@ function PlanDialog({ plan, trigger }: { plan?: Plan; trigger: ReactNode }) {
                             <Input value={data.slug} onChange={(event) => setData('slug', event.target.value)} disabled={processing} />
                         </Field>
                         <Field label="Price" error={errors.price}>
-                            <Input type="number" min="0" step="0.01" value={data.price} onChange={(event) => setData('price', event.target.value)} disabled={processing} />
+                            <Input
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                value={data.price}
+                                onChange={(event) => setData('price', event.target.value)}
+                                disabled={processing}
+                            />
                         </Field>
                         <Field label="Duration (days)" error={errors.duration_days}>
                             <Input
@@ -182,10 +195,20 @@ function PlanDialog({ plan, trigger }: { plan?: Plan; trigger: ReactNode }) {
                             />
                         </Field>
                         <Field label="Sort order" error={errors.sort_order}>
-                            <Input type="number" min="0" value={data.sort_order} onChange={(event) => setData('sort_order', event.target.value)} disabled={processing} />
+                            <Input
+                                type="number"
+                                min="0"
+                                value={data.sort_order}
+                                onChange={(event) => setData('sort_order', event.target.value)}
+                                disabled={processing}
+                            />
                         </Field>
                         <label className="border-border mt-6 flex h-10 items-center gap-3 rounded-md border px-3 text-sm">
-                            <Checkbox checked={data.is_active} onCheckedChange={(checked) => setData('is_active', checked === true)} disabled={processing} />
+                            <Checkbox
+                                checked={data.is_active}
+                                onCheckedChange={(checked) => setData('is_active', checked === true)}
+                                disabled={processing}
+                            />
                             <span>Active</span>
                         </label>
                     </div>

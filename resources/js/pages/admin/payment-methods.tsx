@@ -28,11 +28,11 @@ type PaymentMethod = {
     payments_count: number;
 };
 
-export default function AdminPaymentMethods({ paymentMethods }: { paymentMethods: PaymentMethod[] }) {
+function AdminPaymentMethods({ paymentMethods }: { paymentMethods: PaymentMethod[] }) {
     const { flash } = usePage<SharedData>().props;
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <>
             <Head title="Payment methods" />
             <div className="flex h-full flex-1 flex-col gap-4 p-4">
                 <div className="border-sidebar-border/70 bg-background dark:border-sidebar-border rounded-lg border p-4">
@@ -55,7 +55,9 @@ export default function AdminPaymentMethods({ paymentMethods }: { paymentMethods
                         />
                     </div>
                     {flash?.success && (
-                        <p className="mt-3 rounded-lg bg-green-50 p-3 text-sm text-green-700 dark:bg-green-950/30 dark:text-green-300">{flash.success}</p>
+                        <p className="mt-3 rounded-lg bg-green-50 p-3 text-sm text-green-700 dark:bg-green-950/30 dark:text-green-300">
+                            {flash.success}
+                        </p>
                     )}
                 </div>
 
@@ -101,7 +103,9 @@ export default function AdminPaymentMethods({ paymentMethods }: { paymentMethods
                                                 size="sm"
                                                 variant="ghost"
                                                 disabled={method.payments_count > 0}
-                                                onClick={() => router.delete(route('admin.payment-methods.destroy', method.id), { preserveScroll: true })}
+                                                onClick={() =>
+                                                    router.delete(route('admin.payment-methods.destroy', method.id), { preserveScroll: true })
+                                                }
                                             >
                                                 <Trash2 />
                                             </Button>
@@ -120,9 +124,13 @@ export default function AdminPaymentMethods({ paymentMethods }: { paymentMethods
                     </table>
                 </div>
             </div>
-        </AppLayout>
+        </>
     );
 }
+
+AdminPaymentMethods.layout = (page: React.ReactNode) => <AppLayout breadcrumbs={breadcrumbs}>{page}</AppLayout>;
+
+export default AdminPaymentMethods;
 
 function MethodDialog({ method, trigger }: { method?: PaymentMethod; trigger: ReactNode }) {
     const { data, setData, post, put, processing, errors, reset } = useForm({
@@ -163,16 +171,34 @@ function MethodDialog({ method, trigger }: { method?: PaymentMethod; trigger: Re
                             <Input value={data.slug} onChange={(event) => setData('slug', event.target.value)} disabled={processing} />
                         </Field>
                         <Field label="Account name" error={errors.account_name}>
-                            <Input value={data.account_name} onChange={(event) => setData('account_name', event.target.value)} disabled={processing} />
+                            <Input
+                                value={data.account_name}
+                                onChange={(event) => setData('account_name', event.target.value)}
+                                disabled={processing}
+                            />
                         </Field>
                         <Field label="Account number" error={errors.account_number}>
-                            <Input value={data.account_number} onChange={(event) => setData('account_number', event.target.value)} disabled={processing} />
+                            <Input
+                                value={data.account_number}
+                                onChange={(event) => setData('account_number', event.target.value)}
+                                disabled={processing}
+                            />
                         </Field>
                         <Field label="Sort order" error={errors.sort_order}>
-                            <Input type="number" min="0" value={data.sort_order} onChange={(event) => setData('sort_order', event.target.value)} disabled={processing} />
+                            <Input
+                                type="number"
+                                min="0"
+                                value={data.sort_order}
+                                onChange={(event) => setData('sort_order', event.target.value)}
+                                disabled={processing}
+                            />
                         </Field>
                         <label className="border-border mt-6 flex h-10 items-center gap-3 rounded-md border px-3 text-sm">
-                            <Checkbox checked={data.is_active} onCheckedChange={(checked) => setData('is_active', checked === true)} disabled={processing} />
+                            <Checkbox
+                                checked={data.is_active}
+                                onCheckedChange={(checked) => setData('is_active', checked === true)}
+                                disabled={processing}
+                            />
                             <span>Active</span>
                         </label>
                     </div>

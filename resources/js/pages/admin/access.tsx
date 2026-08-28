@@ -33,11 +33,11 @@ type AccessProps = {
     modules: CmsModule[];
 };
 
-export default function Access({ users, roles, modules }: AccessProps) {
+function Access({ users, roles, modules }: AccessProps) {
     const { flash } = usePage<SharedData>().props;
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <>
             <Head title="Access" />
             <div className="flex h-full flex-1 flex-col gap-4 p-4">
                 <div className="border-sidebar-border/70 bg-background dark:border-sidebar-border rounded-lg border p-4">
@@ -59,9 +59,13 @@ export default function Access({ users, roles, modules }: AccessProps) {
                     ))}
                 </div>
             </div>
-        </AppLayout>
+        </>
     );
 }
+
+Access.layout = (page: React.ReactNode) => <AppLayout breadcrumbs={breadcrumbs}>{page}</AppLayout>;
+
+export default Access;
 
 function UserAccessCard({ user, roles, modules }: { user: AccessUser; roles: CmsRole[]; modules: CmsModule[] }) {
     const { data, setData, put, processing, errors } = useForm({

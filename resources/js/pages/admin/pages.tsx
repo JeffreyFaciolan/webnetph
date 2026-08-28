@@ -19,11 +19,11 @@ type PagesProps = {
     pages: Required<Pick<ContentPage, 'id'>>[] & ContentPage[];
 };
 
-export default function Pages({ pages }: PagesProps) {
+function Pages({ pages }: PagesProps) {
     const { flash } = usePage<SharedData>().props;
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <>
             <Head title="Pages" />
             <div className="flex h-full flex-1 flex-col gap-4 p-4">
                 <div className="border-sidebar-border/70 bg-background dark:border-sidebar-border rounded-lg border p-4">
@@ -45,9 +45,13 @@ export default function Pages({ pages }: PagesProps) {
                     ))}
                 </div>
             </div>
-        </AppLayout>
+        </>
     );
 }
+
+Pages.layout = (page: React.ReactNode) => <AppLayout breadcrumbs={breadcrumbs}>{page}</AppLayout>;
+
+export default Pages;
 
 function ContentPageCard({ page }: { page: ContentPage & { id: number } }) {
     const { data, setData, put, processing, errors } = useForm({

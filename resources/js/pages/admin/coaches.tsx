@@ -76,7 +76,7 @@ type CoachesProps = {
     profileStatuses: string[];
 };
 
-export default function AdminCoaches({ summary, coaches, userStatuses, profileStatuses }: CoachesProps) {
+function AdminCoaches({ summary, coaches, userStatuses, profileStatuses }: CoachesProps) {
     const { flash } = usePage<SharedData>().props;
     const [query, setQuery] = useState('');
     const [status, setStatus] = useState('all');
@@ -97,7 +97,7 @@ export default function AdminCoaches({ summary, coaches, userStatuses, profileSt
     }, [coaches, query, status]);
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <>
             <Head title="Manage Coaches" />
             <div className="flex h-full flex-1 flex-col gap-4 p-4">
                 <div className="border-sidebar-border/70 bg-background dark:border-sidebar-border rounded-lg border p-4">
@@ -119,23 +119,46 @@ export default function AdminCoaches({ summary, coaches, userStatuses, profileSt
                             </Link>
                         </Button>
                     </div>
-                    {flash?.success && <p className="mt-3 rounded-lg bg-green-50 p-3 text-sm text-green-700 dark:bg-green-950/30 dark:text-green-300">{flash.success}</p>}
+                    {flash?.success && (
+                        <p className="mt-3 rounded-lg bg-green-50 p-3 text-sm text-green-700 dark:bg-green-950/30 dark:text-green-300">
+                            {flash.success}
+                        </p>
+                    )}
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
                     <SummaryCard label="Coach accounts" value={summary.totalCoaches} note={`${summary.activeCoaches} active`} icon={Users} />
-                    <SummaryCard label="Published profiles" value={summary.publishedProfiles} note={`${summary.draftProfiles} drafts`} icon={UserCheck} />
+                    <SummaryCard
+                        label="Published profiles"
+                        value={summary.publishedProfiles}
+                        note={`${summary.draftProfiles} drafts`}
+                        icon={UserCheck}
+                    />
                     <SummaryCard label="Pending bookings" value={summary.pendingBookings} note="Need coach response" icon={CalendarCheck2} />
-                    <SummaryCard label="Active services" value={summary.activeServices} note={`${summary.suspendedCoaches} suspended coaches`} icon={ShieldCheck} />
+                    <SummaryCard
+                        label="Active services"
+                        value={summary.activeServices}
+                        note={`${summary.suspendedCoaches} suspended coaches`}
+                        icon={ShieldCheck}
+                    />
                 </div>
 
                 <section className="border-sidebar-border/70 bg-background dark:border-sidebar-border rounded-lg border">
                     <div className="grid gap-3 border-b p-4 lg:grid-cols-[minmax(0,1fr)_220px] lg:items-center">
                         <div className="relative">
                             <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
-                            <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search coach, email, location, slug" className="pl-9" />
+                            <Input
+                                value={query}
+                                onChange={(event) => setQuery(event.target.value)}
+                                placeholder="Search coach, email, location, slug"
+                                className="pl-9"
+                            />
                         </div>
-                        <select className="border-input bg-background h-10 rounded-md border px-3 text-sm" value={status} onChange={(event) => setStatus(event.target.value)}>
+                        <select
+                            className="border-input bg-background h-10 rounded-md border px-3 text-sm"
+                            value={status}
+                            onChange={(event) => setStatus(event.target.value)}
+                        >
                             <option value="all">All statuses</option>
                             {profileStatuses.map((status) => (
                                 <option key={`profile-${status}`} value={status}>
@@ -176,7 +199,9 @@ export default function AdminCoaches({ summary, coaches, userStatuses, profileSt
                                             <div className="min-w-0">
                                                 <p className="text-foreground font-medium">{coach.display_name}</p>
                                                 <p className="text-muted-foreground mt-1 max-w-72 truncate">{coach.user.email}</p>
-                                                <p className="text-muted-foreground mt-1 max-w-72 truncate text-xs">{coach.headline ?? 'No headline yet'}</p>
+                                                <p className="text-muted-foreground mt-1 max-w-72 truncate text-xs">
+                                                    {coach.headline ?? 'No headline yet'}
+                                                </p>
                                             </div>
                                         </td>
                                         <td className="px-4 py-3 align-top">
@@ -226,9 +251,13 @@ export default function AdminCoaches({ summary, coaches, userStatuses, profileSt
                     </div>
                 </section>
             </div>
-        </AppLayout>
+        </>
     );
 }
+
+AdminCoaches.layout = (page: React.ReactNode) => <AppLayout breadcrumbs={breadcrumbs}>{page}</AppLayout>;
+
+export default AdminCoaches;
 
 function ManageCoachDialog({ coach, userStatuses, profileStatuses }: { coach: ManagedCoach; userStatuses: string[]; profileStatuses: string[] }) {
     const { data, setData, put, processing, errors } = useForm({
@@ -273,7 +302,7 @@ function ManageCoachDialog({ coach, userStatuses, profileStatuses }: { coach: Ma
                         <div className="mt-3 grid gap-2 text-sm">
                             {coach.services.length === 0 && <p className="text-muted-foreground">No services yet.</p>}
                             {coach.services.slice(0, 4).map((service) => (
-                                <div key={service.id} className="flex items-center justify-between gap-3 rounded-md bg-muted px-3 py-2">
+                                <div key={service.id} className="bg-muted flex items-center justify-between gap-3 rounded-md px-3 py-2">
                                     <span className="truncate">{service.name}</span>
                                     <Badge variant={service.is_active ? 'secondary' : 'outline'}>{service.duration_minutes} min</Badge>
                                 </div>
@@ -284,7 +313,12 @@ function ManageCoachDialog({ coach, userStatuses, profileStatuses }: { coach: Ma
 
                 <form onSubmit={submit} className="grid gap-4 rounded-lg border p-4 md:grid-cols-3">
                     <Field label="Account status" error={errors.user_status}>
-                        <select className="border-input bg-background h-10 rounded-md border px-3 text-sm" value={data.user_status} onChange={(event) => setData('user_status', event.target.value)} disabled={processing}>
+                        <select
+                            className="border-input bg-background h-10 rounded-md border px-3 text-sm"
+                            value={data.user_status}
+                            onChange={(event) => setData('user_status', event.target.value)}
+                            disabled={processing}
+                        >
                             {userStatuses.map((status) => (
                                 <option key={status} value={status}>
                                     {status}
@@ -293,7 +327,12 @@ function ManageCoachDialog({ coach, userStatuses, profileStatuses }: { coach: Ma
                         </select>
                     </Field>
                     <Field label="Profile status" error={errors.profile_status}>
-                        <select className="border-input bg-background h-10 rounded-md border px-3 text-sm" value={data.profile_status} onChange={(event) => setData('profile_status', event.target.value)} disabled={processing}>
+                        <select
+                            className="border-input bg-background h-10 rounded-md border px-3 text-sm"
+                            value={data.profile_status}
+                            onChange={(event) => setData('profile_status', event.target.value)}
+                            disabled={processing}
+                        >
                             {profileStatuses.map((status) => (
                                 <option key={status} value={status}>
                                     {status}
@@ -302,7 +341,12 @@ function ManageCoachDialog({ coach, userStatuses, profileStatuses }: { coach: Ma
                         </select>
                     </Field>
                     <Field label="Trial ends" error={errors.trial_ends_at}>
-                        <Input type="date" value={data.trial_ends_at} onChange={(event) => setData('trial_ends_at', event.target.value)} disabled={processing} />
+                        <Input
+                            type="date"
+                            value={data.trial_ends_at}
+                            onChange={(event) => setData('trial_ends_at', event.target.value)}
+                            disabled={processing}
+                        />
                     </Field>
                     <DialogFooter className="md:col-span-3">
                         <Button type="submit" disabled={processing}>

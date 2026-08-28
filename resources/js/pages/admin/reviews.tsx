@@ -70,7 +70,7 @@ type AdminReviewsProps = {
     statusOptions: StatusOption[];
 };
 
-export default function AdminReviews({ summary, reviews, statusOptions }: AdminReviewsProps) {
+function AdminReviews({ summary, reviews, statusOptions }: AdminReviewsProps) {
     const { flash } = usePage<SharedData>().props;
     const [query, setQuery] = useState('');
     const [status, setStatus] = useState('all');
@@ -82,7 +82,14 @@ export default function AdminReviews({ summary, reviews, statusOptions }: AdminR
             const matchesStatus = status === 'all' || review.status === status;
             const matchesQuery =
                 normalizedQuery === '' ||
-                [review.title, review.body, review.reviewer_name, review.reviewer_email, review.coach_profile?.display_name, review.coach_service?.name]
+                [
+                    review.title,
+                    review.body,
+                    review.reviewer_name,
+                    review.reviewer_email,
+                    review.coach_profile?.display_name,
+                    review.coach_service?.name,
+                ]
                     .filter(Boolean)
                     .some((value) => String(value).toLowerCase().includes(normalizedQuery));
 
@@ -91,7 +98,7 @@ export default function AdminReviews({ summary, reviews, statusOptions }: AdminR
     }, [query, reviews, status]);
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <>
             <Head title="Moderate Reviews" />
             <div className="flex h-full flex-1 flex-col gap-4 p-4">
                 <div className="border-sidebar-border/70 bg-background dark:border-sidebar-border rounded-lg border p-4">
@@ -100,8 +107,14 @@ export default function AdminReviews({ summary, reviews, statusOptions }: AdminR
                         Super admin moderation
                     </div>
                     <h1 className="text-foreground mt-1 text-2xl font-semibold tracking-normal">Review Moderation</h1>
-                    <p className="text-muted-foreground mt-2 max-w-3xl text-sm leading-6">Approve verified reviews for public coach profiles, hide reviews that need attention, and keep moderation notes in one table.</p>
-                    {flash?.success && <p className="mt-3 rounded-lg bg-green-50 p-3 text-sm text-green-700 dark:bg-green-950/30 dark:text-green-300">{flash.success}</p>}
+                    <p className="text-muted-foreground mt-2 max-w-3xl text-sm leading-6">
+                        Approve verified reviews for public coach profiles, hide reviews that need attention, and keep moderation notes in one table.
+                    </p>
+                    {flash?.success && (
+                        <p className="mt-3 rounded-lg bg-green-50 p-3 text-sm text-green-700 dark:bg-green-950/30 dark:text-green-300">
+                            {flash.success}
+                        </p>
+                    )}
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -115,12 +128,23 @@ export default function AdminReviews({ summary, reviews, statusOptions }: AdminR
                     <div className="grid gap-3 border-b p-4 lg:grid-cols-[minmax(0,1fr)_220px] lg:items-center">
                         <div className="relative">
                             <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
-                            <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search reviews, coach, reviewer, service" className="pl-9" />
+                            <Input
+                                value={query}
+                                onChange={(event) => setQuery(event.target.value)}
+                                placeholder="Search reviews, coach, reviewer, service"
+                                className="pl-9"
+                            />
                         </div>
-                        <select className="border-input bg-background h-10 rounded-md border px-3 text-sm" value={status} onChange={(event) => setStatus(event.target.value)}>
+                        <select
+                            className="border-input bg-background h-10 rounded-md border px-3 text-sm"
+                            value={status}
+                            onChange={(event) => setStatus(event.target.value)}
+                        >
                             <option value="all">All statuses</option>
                             {statusOptions.map((option) => (
-                                <option key={option.value} value={option.value}>{option.label}</option>
+                                <option key={option.value} value={option.value}>
+                                    {option.label}
+                                </option>
                             ))}
                         </select>
                     </div>
@@ -140,23 +164,35 @@ export default function AdminReviews({ summary, reviews, statusOptions }: AdminR
                             <tbody>
                                 {filteredReviews.length === 0 && (
                                     <tr>
-                                        <td className="text-muted-foreground px-4 py-8 text-center" colSpan={6}>No reviews match those filters.</td>
+                                        <td className="text-muted-foreground px-4 py-8 text-center" colSpan={6}>
+                                            No reviews match those filters.
+                                        </td>
                                     </tr>
                                 )}
                                 {filteredReviews.map((review) => (
                                     <tr key={review.id} className="border-b last:border-b-0">
                                         <td className="px-4 py-3 align-top">
-                                            <div className="flex items-center gap-1 text-amber-500">{Array.from({ length: review.rating }).map((_, index) => <Star key={index} className="size-4 fill-current" />)}</div>
+                                            <div className="flex items-center gap-1 text-amber-500">
+                                                {Array.from({ length: review.rating }).map((_, index) => (
+                                                    <Star key={index} className="size-4 fill-current" />
+                                                ))}
+                                            </div>
                                             <p className="text-foreground mt-2 font-medium">{review.title || 'Untitled review'}</p>
                                             <p className="text-muted-foreground mt-1 line-clamp-2 max-w-lg">{review.body}</p>
-                                            {review.coach_reply && <p className="text-muted-foreground mt-2 line-clamp-1 max-w-lg text-xs">Reply: {review.coach_reply}</p>}
+                                            {review.coach_reply && (
+                                                <p className="text-muted-foreground mt-2 line-clamp-1 max-w-lg text-xs">
+                                                    Reply: {review.coach_reply}
+                                                </p>
+                                            )}
                                         </td>
                                         <td className="px-4 py-3 align-top">
                                             <p className="font-medium">{review.coach_profile.display_name}</p>
                                             <p className="text-muted-foreground mt-1 text-xs">{review.coach_service?.name ?? 'Coaching session'}</p>
                                             {review.coach_profile.slug && (
                                                 <Button asChild variant="outline" size="sm" className="mt-2">
-                                                    <Link href={route('coaches.show', review.coach_profile.slug)} prefetch>View</Link>
+                                                    <Link href={route('coaches.show', review.coach_profile.slug)} prefetch>
+                                                        View
+                                                    </Link>
                                                 </Button>
                                             )}
                                         </td>
@@ -165,9 +201,11 @@ export default function AdminReviews({ summary, reviews, statusOptions }: AdminR
                                             <p className="text-muted-foreground mt-1 text-xs">{review.reviewer_email}</p>
                                             <p className="text-muted-foreground mt-2 text-xs">{formatDate(review.submitted_at)}</p>
                                         </td>
-                                        <td className="px-4 py-3 align-top"><StatusBadge status={review.status} /></td>
                                         <td className="px-4 py-3 align-top">
-                                            <p className="text-muted-foreground max-w-xs line-clamp-2">{review.moderation_notes || 'No notes'}</p>
+                                            <StatusBadge status={review.status} />
+                                        </td>
+                                        <td className="px-4 py-3 align-top">
+                                            <p className="text-muted-foreground line-clamp-2 max-w-xs">{review.moderation_notes || 'No notes'}</p>
                                             {review.moderator && <p className="text-muted-foreground mt-2 text-xs">By {review.moderator.name}</p>}
                                         </td>
                                         <td className="px-4 py-3 text-right align-top">
@@ -180,9 +218,13 @@ export default function AdminReviews({ summary, reviews, statusOptions }: AdminR
                     </div>
                 </section>
             </div>
-        </AppLayout>
+        </>
     );
 }
+
+AdminReviews.layout = (page: React.ReactNode) => <AppLayout breadcrumbs={breadcrumbs}>{page}</AppLayout>;
+
+export default AdminReviews;
 
 function ModerateDialog({ review, statusOptions }: { review: Review; statusOptions: StatusOption[] }) {
     const { data, setData, put, processing, errors } = useForm({
@@ -206,23 +248,32 @@ function ModerateDialog({ review, statusOptions }: { review: Review; statusOptio
             <DialogContent className="sm:max-w-2xl">
                 <DialogHeader>
                     <DialogTitle>{review.title || 'Review moderation'}</DialogTitle>
-                    <DialogDescription>{review.coach_profile.display_name} · {review.reviewer_name} · {review.rating} out of 5</DialogDescription>
+                    <DialogDescription>
+                        {review.coach_profile.display_name} Â· {review.reviewer_name} Â· {review.rating} out of 5
+                    </DialogDescription>
                 </DialogHeader>
 
                 <div className="grid gap-4 md:grid-cols-2">
-                    <section className="rounded-lg border p-4 text-sm leading-6 text-muted-foreground">{review.body}</section>
+                    <section className="text-muted-foreground rounded-lg border p-4 text-sm leading-6">{review.body}</section>
                     <section className="rounded-lg border p-4 text-sm">
-                        <h3 className="font-medium text-foreground">Coach reply</h3>
-                        <p className="mt-2 leading-6 text-muted-foreground">{review.coach_reply || 'No coach reply yet.'}</p>
+                        <h3 className="text-foreground font-medium">Coach reply</h3>
+                        <p className="text-muted-foreground mt-2 leading-6">{review.coach_reply || 'No coach reply yet.'}</p>
                     </section>
                 </div>
 
                 <form onSubmit={submit} className="grid gap-4 rounded-lg border p-4 md:grid-cols-[220px_minmax(0,1fr)]">
                     <div className="grid gap-2">
                         <Label>Status</Label>
-                        <select className="border-input bg-background h-10 rounded-md border px-3 text-sm" value={data.status} onChange={(event) => setData('status', event.target.value)} disabled={processing}>
+                        <select
+                            className="border-input bg-background h-10 rounded-md border px-3 text-sm"
+                            value={data.status}
+                            onChange={(event) => setData('status', event.target.value)}
+                            disabled={processing}
+                        >
                             {statusOptions.map((option) => (
-                                <option key={option.value} value={option.value}>{option.label}</option>
+                                <option key={option.value} value={option.value}>
+                                    {option.label}
+                                </option>
                             ))}
                         </select>
                         <InputError message={errors.status} />
@@ -238,7 +289,9 @@ function ModerateDialog({ review, statusOptions }: { review: Review; statusOptio
                         <InputError message={errors.moderation_notes} />
                     </div>
                     <DialogFooter className="md:col-span-2">
-                        <Button type="submit" disabled={processing}>Save moderation</Button>
+                        <Button type="submit" disabled={processing}>
+                            Save moderation
+                        </Button>
                     </DialogFooter>
                 </form>
             </DialogContent>
@@ -262,7 +315,11 @@ function SummaryCard({ label, value, note, icon: Icon }: { label: string; value:
 function StatusBadge({ status }: { status: string }) {
     const variant = status === 'hidden' ? 'destructive' : status === 'approved' ? 'secondary' : 'outline';
 
-    return <Badge variant={variant} className="capitalize">{status}</Badge>;
+    return (
+        <Badge variant={variant} className="capitalize">
+            {status}
+        </Badge>
+    );
 }
 
 function formatDate(value?: string | null) {

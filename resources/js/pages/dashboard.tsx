@@ -1,6 +1,6 @@
+import { ProfileReachChart } from '@/components/dashboard/profile-reach-chart';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { ProfileReachChart } from '@/components/dashboard/profile-reach-chart';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link } from '@inertiajs/react';
@@ -150,18 +150,33 @@ type DashboardProps = {
     superAdmin?: SuperAdminDashboard | null;
 };
 
-export default function Dashboard({ profile, reach, coachStats, role, status, isAdmin, isCoach, superAdmin }: DashboardProps) {
+function Dashboard({ profile, reach, coachStats, role, status, isAdmin, isCoach, superAdmin }: DashboardProps) {
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <>
             <Head title={isAdmin ? 'Super Admin Dashboard' : 'Dashboard'} />
             {isAdmin && superAdmin ? (
                 <SuperAdminDashboardView role={role} status={status} dashboard={superAdmin} />
             ) : (
-                <CoachDashboard coachStats={coachStats} profile={profile} reach={reach} role={role} status={status} isAdmin={isAdmin} isCoach={isCoach} />
+                <CoachDashboard
+                    coachStats={coachStats}
+                    profile={profile}
+                    reach={reach}
+                    role={role}
+                    status={status}
+                    isAdmin={isAdmin}
+                    isCoach={isCoach}
+                />
             )}
-        </AppLayout>
+        </>
     );
 }
+
+// A persistent layout: Inertia keeps AppLayout (and the coach tab bar / admin
+// sidebar it renders) mounted across page visits instead of remounting it on
+// every navigation, so switching tabs doesn't flicker like a full reload.
+Dashboard.layout = (page: React.ReactNode) => <AppLayout breadcrumbs={breadcrumbs}>{page}</AppLayout>;
+
+export default Dashboard;
 
 function SuperAdminDashboardView({ role, status, dashboard }: { role: string; status: string; dashboard: SuperAdminDashboard }) {
     return (
@@ -195,9 +210,24 @@ function SuperAdminDashboardView({ role, status, dashboard }: { role: string; st
 
             <div className="grid auto-rows-min gap-4 md:grid-cols-2 xl:grid-cols-4">
                 <StatCard label="Total users" value={dashboard.summary.totalUsers} icon={Users} note={`${dashboard.summary.activeUsers} active`} />
-                <StatCard label="Coach accounts" value={dashboard.summary.totalCoaches} icon={Dumbbell} note={`${dashboard.summary.activeCoaches} active`} />
-                <StatCard label="Published profiles" value={dashboard.summary.publishedProfiles} icon={UserCheck} note={`${dashboard.summary.draftProfiles} drafts`} />
-                <StatCard label="Upcoming requests" value={dashboard.bookings.upcomingActive} icon={CalendarCheck2} note={`${dashboard.bookings.pending} pending`} />
+                <StatCard
+                    label="Coach accounts"
+                    value={dashboard.summary.totalCoaches}
+                    icon={Dumbbell}
+                    note={`${dashboard.summary.activeCoaches} active`}
+                />
+                <StatCard
+                    label="Published profiles"
+                    value={dashboard.summary.publishedProfiles}
+                    icon={UserCheck}
+                    note={`${dashboard.summary.draftProfiles} drafts`}
+                />
+                <StatCard
+                    label="Upcoming requests"
+                    value={dashboard.bookings.upcomingActive}
+                    icon={CalendarCheck2}
+                    note={`${dashboard.bookings.pending} pending`}
+                />
             </div>
 
             <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
@@ -244,9 +274,14 @@ function SuperAdminDashboardView({ role, status, dashboard }: { role: string; st
                         <Badge variant="outline">Latest {dashboard.recentBookings.length}</Badge>
                     </div>
                     <div className="mt-4 grid gap-3">
-                        {dashboard.recentBookings.length === 0 && <p className="text-muted-foreground rounded-lg border border-dashed p-4 text-sm">No booking requests yet.</p>}
+                        {dashboard.recentBookings.length === 0 && (
+                            <p className="text-muted-foreground rounded-lg border border-dashed p-4 text-sm">No booking requests yet.</p>
+                        )}
                         {dashboard.recentBookings.map((booking) => (
-                            <div key={booking.id} className="border-border grid gap-3 rounded-lg border p-3 md:grid-cols-[minmax(0,1fr)_180px] md:items-center">
+                            <div
+                                key={booking.id}
+                                className="border-border grid gap-3 rounded-lg border p-3 md:grid-cols-[minmax(0,1fr)_180px] md:items-center"
+                            >
                                 <div className="min-w-0">
                                     <div className="flex flex-wrap items-center gap-2">
                                         <p className="truncate font-medium">{booking.guest_name}</p>
@@ -254,7 +289,9 @@ function SuperAdminDashboardView({ role, status, dashboard }: { role: string; st
                                             {booking.status.replace('_', ' ')}
                                         </Badge>
                                     </div>
-                                    <p className="text-muted-foreground mt-1 truncate text-sm">{booking.service?.name ?? 'Coaching session'} with {booking.coach?.display_name ?? 'coach'}</p>
+                                    <p className="text-muted-foreground mt-1 truncate text-sm">
+                                        {booking.service?.name ?? 'Coaching session'} with {booking.coach?.display_name ?? 'coach'}
+                                    </p>
                                     <p className="text-muted-foreground mt-1 truncate text-xs">{booking.guest_email}</p>
                                 </div>
                                 <div className="text-muted-foreground text-sm md:text-right">
@@ -288,7 +325,11 @@ function SuperAdminDashboardView({ role, status, dashboard }: { role: string; st
                     <Badge variant="outline">{dashboard.recentCoaches.length} profiles</Badge>
                 </div>
                 <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-                    {dashboard.recentCoaches.length === 0 && <p className="text-muted-foreground rounded-lg border border-dashed p-4 text-sm md:col-span-2 xl:col-span-3">No coach profiles yet.</p>}
+                    {dashboard.recentCoaches.length === 0 && (
+                        <p className="text-muted-foreground rounded-lg border border-dashed p-4 text-sm md:col-span-2 xl:col-span-3">
+                            No coach profiles yet.
+                        </p>
+                    )}
                     {dashboard.recentCoaches.map((coach) => (
                         <div key={coach.id} className="border-border rounded-lg border p-4">
                             <div className="flex items-start justify-between gap-3">
@@ -386,9 +427,19 @@ function CoachDashboard({
 
             {coachStats && (
                 <div className="grid auto-rows-min gap-4 md:grid-cols-4">
-                    <StatCard label="Upcoming bookings" value={coachStats.bookings.upcoming} icon={CalendarCheck2} note={`${coachStats.bookings.total} total`} />
+                    <StatCard
+                        label="Upcoming bookings"
+                        value={coachStats.bookings.upcoming}
+                        icon={CalendarCheck2}
+                        note={`${coachStats.bookings.total} total`}
+                    />
                     <StatCard label="Completed sessions" value={coachStats.bookings.completed} icon={ClipboardList} />
-                    <StatCard label="Active services" value={coachStats.services.active} icon={Dumbbell} note={`${coachStats.services.total} total`} />
+                    <StatCard
+                        label="Active services"
+                        value={coachStats.services.active}
+                        icon={Dumbbell}
+                        note={`${coachStats.services.total} total`}
+                    />
                     <StatCard
                         label="Average rating"
                         value={coachStats.reviews.average}
@@ -531,7 +582,7 @@ function HealthRow({ label, value, icon: Icon }: { label: string; value: number;
 
 function MiniMetric({ label, value }: { label: string; value: number }) {
     return (
-        <div className="rounded-md bg-muted p-2">
+        <div className="bg-muted rounded-md p-2">
             <p className="text-muted-foreground text-xs">{label}</p>
             <p className="font-semibold">{value}</p>
         </div>

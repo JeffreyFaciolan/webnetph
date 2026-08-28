@@ -75,7 +75,7 @@ type AdminPaymentsProps = {
     statusOptions: StatusOption[];
 };
 
-export default function AdminPayments({ summary, payments, statusOptions }: AdminPaymentsProps) {
+function AdminPayments({ summary, payments, statusOptions }: AdminPaymentsProps) {
     const { flash } = usePage<SharedData>().props;
     const { formatMoney, formatDate } = usePlatformFormat();
     const [query, setQuery] = useState('');
@@ -86,21 +86,25 @@ export default function AdminPayments({ summary, payments, statusOptions }: Admi
 
         return payments.filter((payment) => {
             const matchesStatus = status === 'all' || payment.status === status;
-            const matchesQuery = normalizedQuery === '' || [
-                payment.plan_name,
-                payment.reference_number,
-                payment.payer_name,
-                payment.payment_method_name,
-                payment.coach_profile?.display_name,
-                payment.coach_profile?.user?.email,
-            ].filter(Boolean).some((value) => String(value).toLowerCase().includes(normalizedQuery));
+            const matchesQuery =
+                normalizedQuery === '' ||
+                [
+                    payment.plan_name,
+                    payment.reference_number,
+                    payment.payer_name,
+                    payment.payment_method_name,
+                    payment.coach_profile?.display_name,
+                    payment.coach_profile?.user?.email,
+                ]
+                    .filter(Boolean)
+                    .some((value) => String(value).toLowerCase().includes(normalizedQuery));
 
             return matchesStatus && matchesQuery;
         });
     }, [payments, query, status]);
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <>
             <Head title="Payment Review" />
             <div className="flex h-full flex-1 flex-col gap-4 p-4">
                 <div className="border-sidebar-border/70 bg-background dark:border-sidebar-border rounded-lg border p-4">
@@ -109,8 +113,14 @@ export default function AdminPayments({ summary, payments, statusOptions }: Admi
                         Manual payment operations
                     </div>
                     <h1 className="text-foreground mt-1 text-2xl font-semibold tracking-normal">Payment Review</h1>
-                    <p className="text-muted-foreground mt-2 max-w-3xl text-sm leading-6">Review coach payment proofs and activate subscriptions after verification.</p>
-                    {flash?.success && <p className="mt-3 rounded-lg bg-green-50 p-3 text-sm text-green-700 dark:bg-green-950/30 dark:text-green-300">{flash.success}</p>}
+                    <p className="text-muted-foreground mt-2 max-w-3xl text-sm leading-6">
+                        Review coach payment proofs and activate subscriptions after verification.
+                    </p>
+                    {flash?.success && (
+                        <p className="mt-3 rounded-lg bg-green-50 p-3 text-sm text-green-700 dark:bg-green-950/30 dark:text-green-300">
+                            {flash.success}
+                        </p>
+                    )}
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -124,11 +134,24 @@ export default function AdminPayments({ summary, payments, statusOptions }: Admi
                     <div className="grid gap-3 border-b p-4 lg:grid-cols-[minmax(0,1fr)_220px] lg:items-center">
                         <div className="relative">
                             <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
-                            <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search coach, email, plan, reference" className="pl-9" />
+                            <Input
+                                value={query}
+                                onChange={(event) => setQuery(event.target.value)}
+                                placeholder="Search coach, email, plan, reference"
+                                className="pl-9"
+                            />
                         </div>
-                        <select className="border-input bg-background h-10 rounded-md border px-3 text-sm" value={status} onChange={(event) => setStatus(event.target.value)}>
+                        <select
+                            className="border-input bg-background h-10 rounded-md border px-3 text-sm"
+                            value={status}
+                            onChange={(event) => setStatus(event.target.value)}
+                        >
                             <option value="all">All statuses</option>
-                            {statusOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                            {statusOptions.map((option) => (
+                                <option key={option.value} value={option.value}>
+                                    {option.label}
+                                </option>
+                            ))}
                         </select>
                     </div>
 
@@ -145,32 +168,61 @@ export default function AdminPayments({ summary, payments, statusOptions }: Admi
                                 </tr>
                             </thead>
                             <tbody>
-                                {filteredPayments.length === 0 && <tr><td className="text-muted-foreground px-4 py-8 text-center" colSpan={6}>No payments match those filters.</td></tr>}
+                                {filteredPayments.length === 0 && (
+                                    <tr>
+                                        <td className="text-muted-foreground px-4 py-8 text-center" colSpan={6}>
+                                            No payments match those filters.
+                                        </td>
+                                    </tr>
+                                )}
                                 {filteredPayments.map((payment) => (
                                     <tr key={payment.id} className="border-b last:border-b-0">
                                         <td className="px-4 py-3 align-top">
                                             <p className="font-medium">{payment.coach_profile.display_name}</p>
                                             <p className="text-muted-foreground mt-1 text-xs">{payment.coach_profile.user?.email ?? 'No email'}</p>
-                                            {payment.coach_profile.slug && <Button asChild variant="outline" size="sm" className="mt-2"><Link href={route('coaches.show', payment.coach_profile.slug)} prefetch>Profile</Link></Button>}
+                                            {payment.coach_profile.slug && (
+                                                <Button asChild variant="outline" size="sm" className="mt-2">
+                                                    <Link href={route('coaches.show', payment.coach_profile.slug)} prefetch>
+                                                        Profile
+                                                    </Link>
+                                                </Button>
+                                            )}
                                         </td>
                                         <td className="px-4 py-3 align-top">
                                             <p className="font-medium">{payment.plan_name}</p>
-                                            <p className="text-muted-foreground mt-1 text-xs">{payment.duration_days} days · {formatMoney(payment.plan_price)}</p>
+                                            <p className="text-muted-foreground mt-1 text-xs">
+                                                {payment.duration_days} days · {formatMoney(payment.plan_price)}
+                                            </p>
                                         </td>
                                         <td className="px-4 py-3 align-top">
                                             <p className="font-medium">{formatMoney(payment.amount)}</p>
                                             <p className="text-muted-foreground mt-1 text-xs">{payment.payment_method_name ?? 'Manual payment'}</p>
                                             <p className="text-muted-foreground mt-1 text-xs">Ref: {payment.reference_number || 'None'}</p>
                                         </td>
-                                        <td className="px-4 py-3 align-top"><StatusBadge status={payment.status} /><p className="text-muted-foreground mt-2 text-xs">{formatDate(payment.submitted_at)}</p></td>
+                                        <td className="px-4 py-3 align-top">
+                                            <StatusBadge status={payment.status} />
+                                            <p className="text-muted-foreground mt-2 text-xs">{formatDate(payment.submitted_at)}</p>
+                                        </td>
                                         <td className="px-4 py-3 align-top">
                                             {payment.coach_subscription ? (
-                                                <div><p className="font-medium">{payment.coach_subscription.plan_name}</p><p className="text-muted-foreground mt-1 text-xs">Until {formatDate(payment.coach_subscription.ends_at)}</p></div>
-                                            ) : <p className="text-muted-foreground">Not active</p>}
+                                                <div>
+                                                    <p className="font-medium">{payment.coach_subscription.plan_name}</p>
+                                                    <p className="text-muted-foreground mt-1 text-xs">
+                                                        Until {formatDate(payment.coach_subscription.ends_at)}
+                                                    </p>
+                                                </div>
+                                            ) : (
+                                                <p className="text-muted-foreground">Not active</p>
+                                            )}
                                         </td>
                                         <td className="px-4 py-3 text-right align-top">
                                             <div className="flex justify-end gap-2">
-                                                <Button asChild size="sm" variant="outline"><Link href={payment.proof_url}><Eye />Proof</Link></Button>
+                                                <Button asChild size="sm" variant="outline">
+                                                    <Link href={payment.proof_url}>
+                                                        <Eye />
+                                                        Proof
+                                                    </Link>
+                                                </Button>
                                                 <ReviewDialog payment={payment} />
                                             </div>
                                         </td>
@@ -181,9 +233,13 @@ export default function AdminPayments({ summary, payments, statusOptions }: Admi
                     </div>
                 </section>
             </div>
-        </AppLayout>
+        </>
     );
 }
+
+AdminPayments.layout = (page: React.ReactNode) => <AppLayout breadcrumbs={breadcrumbs}>{page}</AppLayout>;
+
+export default AdminPayments;
 
 function ReviewDialog({ payment }: { payment: Payment }) {
     const { formatMoney, formatDate } = usePlatformFormat();
@@ -208,12 +264,14 @@ function ReviewDialog({ payment }: { payment: Payment }) {
             <DialogContent className="sm:max-w-2xl">
                 <DialogHeader>
                     <DialogTitle>{payment.coach_profile.display_name}</DialogTitle>
-                    <DialogDescription>{payment.plan_name} · {formatMoney(payment.amount)} · {payment.payment_method_name ?? 'Manual payment'}</DialogDescription>
+                    <DialogDescription>
+                        {payment.plan_name} · {formatMoney(payment.amount)} · {payment.payment_method_name ?? 'Manual payment'}
+                    </DialogDescription>
                 </DialogHeader>
                 <div className="grid gap-4 md:grid-cols-2">
                     <section className="rounded-lg border p-4 text-sm">
                         <h3 className="font-medium">Payment details</h3>
-                        <dl className="mt-3 grid gap-2 text-muted-foreground">
+                        <dl className="text-muted-foreground mt-3 grid gap-2">
                             <Detail label="Reference" value={payment.reference_number || 'None'} />
                             <Detail label="Payer" value={payment.payer_name || 'Not provided'} />
                             <Detail label="Submitted" value={formatDate(payment.submitted_at)} />
@@ -222,7 +280,7 @@ function ReviewDialog({ payment }: { payment: Payment }) {
                     </section>
                     <section className="rounded-lg border p-4 text-sm">
                         <h3 className="font-medium">Plan snapshot</h3>
-                        <dl className="mt-3 grid gap-2 text-muted-foreground">
+                        <dl className="text-muted-foreground mt-3 grid gap-2">
                             <Detail label="Plan" value={payment.plan_name} />
                             <Detail label="Price" value={formatMoney(payment.plan_price)} />
                             <Detail label="Duration" value={`${payment.duration_days} days`} />
@@ -233,7 +291,12 @@ function ReviewDialog({ payment }: { payment: Payment }) {
                 <form onSubmit={submit} className="grid gap-4 rounded-lg border p-4 md:grid-cols-[220px_minmax(0,1fr)]">
                     <div className="grid gap-2">
                         <Label>Status</Label>
-                        <select className="border-input bg-background h-10 rounded-md border px-3 text-sm" value={data.status} onChange={(event) => setData('status', event.target.value)} disabled={processing}>
+                        <select
+                            className="border-input bg-background h-10 rounded-md border px-3 text-sm"
+                            value={data.status}
+                            onChange={(event) => setData('status', event.target.value)}
+                            disabled={processing}
+                        >
                             <option value="approved">Approve</option>
                             <option value="rejected">Reject</option>
                         </select>
@@ -241,10 +304,19 @@ function ReviewDialog({ payment }: { payment: Payment }) {
                     </div>
                     <div className="grid gap-2">
                         <Label>Admin notes</Label>
-                        <textarea className="border-input bg-background min-h-24 w-full rounded-md border px-3 py-2 text-sm" value={data.admin_notes} onChange={(event) => setData('admin_notes', event.target.value)} disabled={processing} />
+                        <textarea
+                            className="border-input bg-background min-h-24 w-full rounded-md border px-3 py-2 text-sm"
+                            value={data.admin_notes}
+                            onChange={(event) => setData('admin_notes', event.target.value)}
+                            disabled={processing}
+                        />
                         <InputError message={errors.admin_notes} />
                     </div>
-                    <DialogFooter className="md:col-span-2"><Button type="submit" disabled={processing}>Save review</Button></DialogFooter>
+                    <DialogFooter className="md:col-span-2">
+                        <Button type="submit" disabled={processing}>
+                            Save review
+                        </Button>
+                    </DialogFooter>
                 </form>
             </DialogContent>
         </Dialog>
@@ -252,14 +324,32 @@ function ReviewDialog({ payment }: { payment: Payment }) {
 }
 
 function SummaryCard({ label, value, note, icon: Icon }: { label: string; value: number; note: string; icon: typeof BadgeDollarSign }) {
-    return <div className="border-sidebar-border/70 bg-background dark:border-sidebar-border rounded-lg border p-4"><div className="flex items-center justify-between gap-3"><p className="text-muted-foreground text-sm">{label}</p><Icon className="text-muted-foreground size-4" /></div><p className="text-foreground mt-3 text-3xl font-semibold tracking-normal">{value}</p><p className="text-muted-foreground mt-1 text-xs">{note}</p></div>;
+    return (
+        <div className="border-sidebar-border/70 bg-background dark:border-sidebar-border rounded-lg border p-4">
+            <div className="flex items-center justify-between gap-3">
+                <p className="text-muted-foreground text-sm">{label}</p>
+                <Icon className="text-muted-foreground size-4" />
+            </div>
+            <p className="text-foreground mt-3 text-3xl font-semibold tracking-normal">{value}</p>
+            <p className="text-muted-foreground mt-1 text-xs">{note}</p>
+        </div>
+    );
 }
 
 function Detail({ label, value }: { label: string; value: string }) {
-    return <div><dt className="text-xs uppercase">{label}</dt><dd className="mt-1 break-words text-foreground">{value}</dd></div>;
+    return (
+        <div>
+            <dt className="text-xs uppercase">{label}</dt>
+            <dd className="text-foreground mt-1 break-words">{value}</dd>
+        </div>
+    );
 }
 
 function StatusBadge({ status }: { status: string }) {
     const variant = status === 'approved' ? 'secondary' : status === 'rejected' ? 'destructive' : 'outline';
-    return <Badge variant={variant} className="capitalize">{status}</Badge>;
+    return (
+        <Badge variant={variant} className="capitalize">
+            {status}
+        </Badge>
+    );
 }

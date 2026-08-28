@@ -48,14 +48,18 @@ type ReviewsProps = {
     };
 };
 
-export default function CoachReviews({ reviews, summary }: ReviewsProps) {
+function CoachReviews({ reviews, summary }: ReviewsProps) {
     const { flash } = usePage<SharedData>().props;
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <>
             <Head title="Coach Reviews" />
             <div className="flex h-full flex-1 flex-col gap-4 p-4">
-                {flash?.success && <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">{flash.success}</div>}
+                {flash?.success && (
+                    <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">
+                        {flash.success}
+                    </div>
+                )}
 
                 <div className="border-sidebar-border/70 bg-background dark:border-sidebar-border rounded-lg border p-4">
                     <div className="text-muted-foreground flex items-center gap-2 text-sm">
@@ -63,7 +67,9 @@ export default function CoachReviews({ reviews, summary }: ReviewsProps) {
                         Verified customer feedback
                     </div>
                     <h1 className="text-foreground mt-1 text-2xl font-semibold tracking-normal">Reviews</h1>
-                    <p className="text-muted-foreground mt-2 max-w-2xl text-sm leading-6">Respond to submitted reviews and track what is publicly approved by the admin team.</p>
+                    <p className="text-muted-foreground mt-2 max-w-2xl text-sm leading-6">
+                        Respond to submitted reviews and track what is publicly approved by the admin team.
+                    </p>
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-3">
@@ -95,20 +101,28 @@ export default function CoachReviews({ reviews, summary }: ReviewsProps) {
                                 {reviews.data.map((review) => (
                                     <tr key={review.id} className="border-b last:border-b-0">
                                         <td className="px-4 py-3 align-top">
-                                            <div className="flex items-center gap-1 text-amber-500">{Array.from({ length: review.rating }).map((_, index) => <Star key={index} className="size-4 fill-current" />)}</div>
+                                            <div className="flex items-center gap-1 text-amber-500">
+                                                {Array.from({ length: review.rating }).map((_, index) => (
+                                                    <Star key={index} className="size-4 fill-current" />
+                                                ))}
+                                            </div>
                                             <p className="text-foreground mt-2 font-medium">{review.title || 'Untitled review'}</p>
                                             <p className="text-muted-foreground mt-1 line-clamp-2 max-w-xl">{review.body}</p>
-                                            <p className="text-muted-foreground mt-2 text-xs">{review.reviewer_name} · {formatDate(review.submitted_at)}</p>
+                                            <p className="text-muted-foreground mt-2 text-xs">
+                                                {review.reviewer_name} Â· {formatDate(review.submitted_at)}
+                                            </p>
                                         </td>
                                         <td className="px-4 py-3 align-top">
                                             <p className="font-medium">{review.coach_service?.name ?? 'Coaching session'}</p>
-                                            {review.booking && <p className="text-muted-foreground mt-1 text-xs">{formatDate(review.booking.ends_at)}</p>}
+                                            {review.booking && (
+                                                <p className="text-muted-foreground mt-1 text-xs">{formatDate(review.booking.ends_at)}</p>
+                                            )}
                                         </td>
                                         <td className="px-4 py-3 align-top">
                                             <StatusBadge status={review.status} />
                                         </td>
                                         <td className="px-4 py-3 align-top">
-                                            <p className="text-muted-foreground max-w-xs line-clamp-2">{review.coach_reply || 'No reply yet'}</p>
+                                            <p className="text-muted-foreground line-clamp-2 max-w-xs">{review.coach_reply || 'No reply yet'}</p>
                                         </td>
                                         <td className="px-4 py-3 text-right align-top">
                                             <ReplyDialog review={review} />
@@ -120,9 +134,13 @@ export default function CoachReviews({ reviews, summary }: ReviewsProps) {
                     </div>
                 </section>
             </div>
-        </AppLayout>
+        </>
     );
 }
+
+CoachReviews.layout = (page: React.ReactNode) => <AppLayout breadcrumbs={breadcrumbs}>{page}</AppLayout>;
+
+export default CoachReviews;
 
 function ReplyDialog({ review }: { review: Review }) {
     const { data, setData, put, processing, errors } = useForm({
@@ -145,10 +163,12 @@ function ReplyDialog({ review }: { review: Review }) {
             <DialogContent className="sm:max-w-xl">
                 <DialogHeader>
                     <DialogTitle>{review.title || 'Review reply'}</DialogTitle>
-                    <DialogDescription>{review.reviewer_name} rated this session {review.rating} out of 5.</DialogDescription>
+                    <DialogDescription>
+                        {review.reviewer_name} rated this session {review.rating} out of 5.
+                    </DialogDescription>
                 </DialogHeader>
                 <form onSubmit={submit} className="grid gap-4">
-                    <div className="rounded-lg border p-4 text-sm leading-6 text-muted-foreground">{review.body}</div>
+                    <div className="text-muted-foreground rounded-lg border p-4 text-sm leading-6">{review.body}</div>
                     <div className="grid gap-2">
                         <Label>Coach reply</Label>
                         <textarea
@@ -160,7 +180,9 @@ function ReplyDialog({ review }: { review: Review }) {
                         <InputError message={errors.coach_reply} />
                     </div>
                     <DialogFooter>
-                        <Button type="submit" disabled={processing}>Save reply</Button>
+                        <Button type="submit" disabled={processing}>
+                            Save reply
+                        </Button>
                     </DialogFooter>
                 </form>
             </DialogContent>
@@ -184,7 +206,11 @@ function SummaryCard({ label, value, note }: { label: string; value: number; not
 function StatusBadge({ status }: { status: string }) {
     const variant = status === 'hidden' ? 'destructive' : status === 'approved' ? 'secondary' : 'outline';
 
-    return <Badge variant={variant} className="capitalize">{status}</Badge>;
+    return (
+        <Badge variant={variant} className="capitalize">
+            {status}
+        </Badge>
+    );
 }
 
 function formatDate(value?: string | null) {

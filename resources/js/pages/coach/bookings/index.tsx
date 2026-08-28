@@ -47,7 +47,7 @@ type BookingsProps = {
     actionStatuses: string[];
 };
 
-export default function CoachBookingsIndex({ bookings, filters, statusOptions }: BookingsProps) {
+function CoachBookingsIndex({ bookings, filters, statusOptions }: BookingsProps) {
     const { flash } = usePage<SharedData>().props;
 
     const updateStatus = (booking: Booking, status: string) => {
@@ -59,10 +59,14 @@ export default function CoachBookingsIndex({ bookings, filters, statusOptions }:
     };
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <>
             <Head title="Coach Bookings" />
             <div className="flex h-full flex-1 flex-col gap-4 p-4">
-                {flash?.success && <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">{flash.success}</div>}
+                {flash?.success && (
+                    <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">
+                        {flash.success}
+                    </div>
+                )}
 
                 <div className="border-sidebar-border/70 bg-background dark:border-sidebar-border rounded-lg border p-4">
                     <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
@@ -72,7 +76,9 @@ export default function CoachBookingsIndex({ bookings, filters, statusOptions }:
                                 Coach booking queue
                             </div>
                             <h1 className="text-foreground mt-1 text-2xl font-semibold tracking-normal">Bookings</h1>
-                            <p className="text-muted-foreground mt-2 max-w-2xl text-sm leading-6">Review guest requests and move each session through confirmation, completion, or cancellation.</p>
+                            <p className="text-muted-foreground mt-2 max-w-2xl text-sm leading-6">
+                                Review guest requests and move each session through confirmation, completion, or cancellation.
+                            </p>
                         </div>
                         <label className="grid gap-2 text-sm">
                             <span className="text-muted-foreground flex items-center gap-2">
@@ -96,7 +102,7 @@ export default function CoachBookingsIndex({ bookings, filters, statusOptions }:
                 </div>
 
                 <section className="border-sidebar-border/70 bg-background dark:border-sidebar-border rounded-lg border">
-                    <div className="grid gap-0 divide-y divide-border">
+                    <div className="divide-border grid gap-0 divide-y">
                         {bookings.data.length === 0 && <p className="text-muted-foreground p-4 text-sm">No bookings found.</p>}
                         {bookings.data.map((booking) => (
                             <div key={booking.id} className="grid gap-4 p-4 xl:grid-cols-[minmax(0,1fr)_360px] xl:items-center">
@@ -152,9 +158,13 @@ export default function CoachBookingsIndex({ bookings, filters, statusOptions }:
                     </div>
                 </section>
             </div>
-        </AppLayout>
+        </>
     );
 }
+
+CoachBookingsIndex.layout = (page: React.ReactNode) => <AppLayout breadcrumbs={breadcrumbs}>{page}</AppLayout>;
+
+export default CoachBookingsIndex;
 
 function formatDateTime(value: string) {
     return new Intl.DateTimeFormat(undefined, {

@@ -6,13 +6,13 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import AppLayout from '@/layouts/app-layout';
 import { usePhilippineLocations, type LocationOption } from '@/hooks/use-philippine-locations';
+import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, useForm } from '@inertiajs/react';
 import { CalendarDays, Download, Dumbbell, ExternalLink, Plus, QrCode, Save, Trash2, Upload } from 'lucide-react';
-import { FormEventHandler, ReactNode, useEffect, useState } from 'react';
 import { toDataURL } from 'qrcode';
+import { FormEventHandler, ReactNode, useEffect, useState } from 'react';
 
 type LocationSelection = {
     location: string;
@@ -112,7 +112,7 @@ type ProfileForm = {
     _method?: string;
 };
 
-export default function CoachProfilePage({ profile, sports, completionIssues }: { profile: CoachProfile; sports: Sport[]; completionIssues: string[] }) {
+function CoachProfilePage({ profile, sports, completionIssues }: { profile: CoachProfile; sports: Sport[]; completionIssues: string[] }) {
     const initialServices = profile.services.length > 0 ? profile.services : [emptyService()];
     const initialContacts = profile.contacts.length > 0 ? profile.contacts : [emptyContact()];
     const { data, setData, post, processing, errors, transform } = useForm<ProfileForm>({
@@ -162,10 +162,7 @@ export default function CoachProfilePage({ profile, sports, completionIssues }: 
     };
 
     const toggleSport = (sportId: number) => {
-        setData(
-            'sport_ids',
-            data.sport_ids.includes(sportId) ? data.sport_ids.filter((id) => id !== sportId) : [...data.sport_ids, sportId],
-        );
+        setData('sport_ids', data.sport_ids.includes(sportId) ? data.sport_ids.filter((id) => id !== sportId) : [...data.sport_ids, sportId]);
     };
 
     const updateService = (index: number, field: keyof CoachService, value: string | boolean) => {
@@ -193,7 +190,7 @@ export default function CoachProfilePage({ profile, sports, completionIssues }: 
     };
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <>
             <Head title="Coach Profile" />
             <div className="flex h-full flex-1 flex-col gap-4 p-4">
                 <div className="border-sidebar-border/70 bg-background dark:border-sidebar-border rounded-lg border p-4">
@@ -224,7 +221,11 @@ export default function CoachProfilePage({ profile, sports, completionIssues }: 
                             <h2 className="text-base font-semibold">Profile Details</h2>
                             <div className="mt-4 grid gap-4 md:grid-cols-2">
                                 <Field label="Display name" error={errors.display_name}>
-                                    <Input value={data.display_name} onChange={(event) => setData('display_name', event.target.value)} disabled={processing} />
+                                    <Input
+                                        value={data.display_name}
+                                        onChange={(event) => setData('display_name', event.target.value)}
+                                        disabled={processing}
+                                    />
                                 </Field>
                                 <Field label="Public slug" error={errors.slug}>
                                     <Input
@@ -233,7 +234,9 @@ export default function CoachProfilePage({ profile, sports, completionIssues }: 
                                         disabled={processing}
                                         placeholder="Auto-generated from your name"
                                     />
-                                    <p className="text-muted-foreground text-xs">Leave blank to auto-generate one from your display name. Only edit this if you want a custom link.</p>
+                                    <p className="text-muted-foreground text-xs">
+                                        Leave blank to auto-generate one from your display name. Only edit this if you want a custom link.
+                                    </p>
                                 </Field>
                                 <Field label="Headline" error={errors.headline} className="md:col-span-2">
                                     <Input
@@ -366,7 +369,14 @@ export default function CoachProfilePage({ profile, sports, completionIssues }: 
                                                         placeholder={typeOption?.placeholder}
                                                     />
                                                 </Field>
-                                                <Button type="button" variant="ghost" size="icon" className="mt-6" onClick={() => removeContact(index)} disabled={processing}>
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    className="mt-6"
+                                                    onClick={() => removeContact(index)}
+                                                    disabled={processing}
+                                                >
                                                     <Trash2 />
                                                 </Button>
                                             </div>
@@ -397,7 +407,11 @@ export default function CoachProfilePage({ profile, sports, completionIssues }: 
                             <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                                 {sports.map((sport) => (
                                     <label key={sport.id} className="border-border flex items-center gap-3 rounded-lg border p-3 text-sm">
-                                        <Checkbox checked={data.sport_ids.includes(sport.id)} onCheckedChange={() => toggleSport(sport.id)} disabled={processing} />
+                                        <Checkbox
+                                            checked={data.sport_ids.includes(sport.id)}
+                                            onCheckedChange={() => toggleSport(sport.id)}
+                                            disabled={processing}
+                                        />
                                         <span>{sport.name}</span>
                                     </label>
                                 ))}
@@ -407,7 +421,13 @@ export default function CoachProfilePage({ profile, sports, completionIssues }: 
                         <section className="border-sidebar-border/70 bg-background dark:border-sidebar-border rounded-lg border p-4">
                             <div className="flex items-center justify-between gap-3">
                                 <h2 className="text-base font-semibold">Services</h2>
-                                <Button type="button" variant="outline" size="sm" onClick={() => setData('services', [...data.services, emptyService()])} disabled={processing}>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => setData('services', [...data.services, emptyService()])}
+                                    disabled={processing}
+                                >
                                     <Plus />
                                     Add
                                 </Button>
@@ -445,7 +465,14 @@ export default function CoachProfilePage({ profile, sports, completionIssues }: 
                                                     disabled={processing}
                                                 />
                                             </Field>
-                                            <Button type="button" variant="ghost" size="icon" className="mt-6" onClick={() => removeService(index)} disabled={processing}>
+                                            <Button
+                                                type="button"
+                                                variant="ghost"
+                                                size="icon"
+                                                className="mt-6"
+                                                onClick={() => removeService(index)}
+                                                disabled={processing}
+                                            >
                                                 <Trash2 />
                                             </Button>
                                         </div>
@@ -459,7 +486,11 @@ export default function CoachProfilePage({ profile, sports, completionIssues }: 
                                                 />
                                             </Field>
                                             <label className="border-border mt-6 flex h-10 items-center gap-3 rounded-md border px-3 text-sm">
-                                                <Checkbox checked={service.is_active} onCheckedChange={(checked) => updateService(index, 'is_active', checked === true)} disabled={processing} />
+                                                <Checkbox
+                                                    checked={service.is_active}
+                                                    onCheckedChange={(checked) => updateService(index, 'is_active', checked === true)}
+                                                    disabled={processing}
+                                                />
                                                 <span>Active</span>
                                             </label>
                                         </div>
@@ -519,9 +550,13 @@ export default function CoachProfilePage({ profile, sports, completionIssues }: 
                     </aside>
                 </form>
             </div>
-        </AppLayout>
+        </>
     );
 }
+
+CoachProfilePage.layout = (page: React.ReactNode) => <AppLayout breadcrumbs={breadcrumbs}>{page}</AppLayout>;
+
+export default CoachProfilePage;
 
 /**
  * "Preview" always opens coach.profile.preview rather than the real public
@@ -572,13 +607,17 @@ function PublicPageActions({ profile }: { profile: CoachProfile }) {
                 <DialogContent className="sm:max-w-sm">
                     <DialogHeader>
                         <DialogTitle>Your public profile QR code</DialogTitle>
-                        <DialogDescription>Scan this to open your public coaching profile directly — handy for flyers, business cards, or gym signage.</DialogDescription>
+                        <DialogDescription>
+                            Scan this to open your public coaching profile directly — handy for flyers, business cards, or gym signage.
+                        </DialogDescription>
                     </DialogHeader>
                     <div className="flex flex-col items-center gap-3">
                         {qrDataUrl ? (
                             <img src={qrDataUrl} alt="QR code linking to your public profile" className="border-border size-64 rounded-lg border" />
                         ) : (
-                            <div className="border-border text-muted-foreground flex size-64 items-center justify-center rounded-lg border text-sm">Generating…</div>
+                            <div className="border-border text-muted-foreground flex size-64 items-center justify-center rounded-lg border text-sm">
+                                Generating…
+                            </div>
                         )}
                         {publicUrl && <p className="text-muted-foreground text-center text-xs break-all">{publicUrl}</p>}
                     </div>

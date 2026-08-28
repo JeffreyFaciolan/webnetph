@@ -28,12 +28,12 @@ type UsersProps = {
     modules: CmsModule[];
 };
 
-export default function UserManager({ users, roles, modules }: UsersProps) {
+function UserManager({ users, roles, modules }: UsersProps) {
     const { auth, flash } = usePage<SharedData>().props;
     const defaultRoleId = String(roles.find((role) => role.slug === 'content-manager')?.id ?? roles[0]?.id ?? '');
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <>
             <Head title="Users" />
             <div className="flex h-full flex-1 flex-col gap-4 p-4">
                 <div className="border-sidebar-border/70 bg-background dark:border-sidebar-border rounded-lg border p-4">
@@ -61,9 +61,13 @@ export default function UserManager({ users, roles, modules }: UsersProps) {
                     ))}
                 </section>
             </div>
-        </AppLayout>
+        </>
     );
 }
+
+UserManager.layout = (page: React.ReactNode) => <AppLayout breadcrumbs={breadcrumbs}>{page}</AppLayout>;
+
+export default UserManager;
 
 function CreateUserForm({ roles, modules, defaultRoleId }: { roles: CmsRole[]; modules: CmsModule[]; defaultRoleId: string }) {
     const { data, setData, post, processing, errors, reset } = useForm({

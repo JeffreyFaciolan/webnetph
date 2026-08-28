@@ -49,7 +49,7 @@ const TABS = [
 
 type TabId = (typeof TABS)[number]['id'];
 
-export default function AdminSettings({ notificationSettings, platformSettings, timezoneOptions, dateFormatOptions }: SettingsProps) {
+function AdminSettings({ notificationSettings, platformSettings, timezoneOptions, dateFormatOptions }: SettingsProps) {
     const { flash } = usePage<SharedData>().props;
     const [tab, setTab] = useState<TabId>('notifications');
 
@@ -77,7 +77,7 @@ export default function AdminSettings({ notificationSettings, platformSettings, 
     };
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <>
             <Head title="Settings" />
             <div className="flex h-full flex-1 flex-col gap-4 p-4">
                 <div className="border-sidebar-border/70 bg-background dark:border-sidebar-border rounded-lg border p-4">
@@ -106,8 +106,15 @@ export default function AdminSettings({ notificationSettings, platformSettings, 
                 </div>
 
                 {tab === 'notifications' ? (
-                    <form onSubmit={saveNotifications} className="border-sidebar-border/70 bg-background dark:border-sidebar-border max-w-3xl rounded-lg border p-4">
-                        <SectionHeading icon={<Mail className="size-4" />} title="Notifications" description="Where operational alerts (payment reviews, etc.) are delivered." />
+                    <form
+                        onSubmit={saveNotifications}
+                        className="border-sidebar-border/70 bg-background dark:border-sidebar-border max-w-3xl rounded-lg border p-4"
+                    >
+                        <SectionHeading
+                            icon={<Mail className="size-4" />}
+                            title="Notifications"
+                            description="Where operational alerts (payment reviews, etc.) are delivered."
+                        />
 
                         <div className="mt-4 grid gap-2">
                             <Label htmlFor="admin_alert_email">Admin alert email</Label>
@@ -138,7 +145,10 @@ export default function AdminSettings({ notificationSettings, platformSettings, 
                         </div>
                     </form>
                 ) : (
-                    <form onSubmit={savePlatform} className="border-sidebar-border/70 bg-background dark:border-sidebar-border max-w-3xl rounded-lg border p-4">
+                    <form
+                        onSubmit={savePlatform}
+                        className="border-sidebar-border/70 bg-background dark:border-sidebar-border max-w-3xl rounded-lg border p-4"
+                    >
                         {tab === 'currency' && (
                             <>
                                 <SectionHeading
@@ -166,10 +176,18 @@ export default function AdminSettings({ notificationSettings, platformSettings, 
 
                         {tab === 'localization' && (
                             <>
-                                <SectionHeading icon={<Globe className="size-4" />} title="Localization" description="Controls how dates and numbers are displayed." />
+                                <SectionHeading
+                                    icon={<Globe className="size-4" />}
+                                    title="Localization"
+                                    description="Controls how dates and numbers are displayed."
+                                />
                                 <div className="mt-4 grid gap-4 md:grid-cols-2">
                                     <Field label="Locale" error={platform.errors.locale} hint="BCP 47 tag, e.g. en-PH.">
-                                        <Input value={platform.data.locale} onChange={(event) => platform.setData('locale', event.target.value)} placeholder="en-PH" />
+                                        <Input
+                                            value={platform.data.locale}
+                                            onChange={(event) => platform.setData('locale', event.target.value)}
+                                            placeholder="en-PH"
+                                        />
                                     </Field>
                                     <Field label="Timezone" error={platform.errors.timezone}>
                                         <select
@@ -209,7 +227,11 @@ export default function AdminSettings({ notificationSettings, platformSettings, 
                                     description="Rules enforced when guests request or cancel sessions, and how long coach access lasts."
                                 />
                                 <div className="mt-4 grid gap-4 md:grid-cols-2">
-                                    <Field label="Minimum notice (hours)" error={platform.errors.booking_min_notice_hours} hint="0 allows same-minute bookings.">
+                                    <Field
+                                        label="Minimum notice (hours)"
+                                        error={platform.errors.booking_min_notice_hours}
+                                        hint="0 allows same-minute bookings."
+                                    >
                                         <Input
                                             type="number"
                                             min="0"
@@ -240,7 +262,11 @@ export default function AdminSettings({ notificationSettings, platformSettings, 
                                             onChange={(event) => platform.setData('booking_cancel_cutoff_hours', event.target.value)}
                                         />
                                     </Field>
-                                    <Field label="Coach trial length (days)" error={platform.errors.coach_trial_days} hint="Applied to newly registered coaches.">
+                                    <Field
+                                        label="Coach trial length (days)"
+                                        error={platform.errors.coach_trial_days}
+                                        hint="Applied to newly registered coaches."
+                                    >
                                         <Input
                                             type="number"
                                             min="0"
@@ -268,7 +294,11 @@ export default function AdminSettings({ notificationSettings, platformSettings, 
 
                         {tab === 'reviews' && (
                             <>
-                                <SectionHeading icon={<Star className="size-4" />} title="Review moderation" description="Decide whether guest reviews go live immediately." />
+                                <SectionHeading
+                                    icon={<Star className="size-4" />}
+                                    title="Review moderation"
+                                    description="Decide whether guest reviews go live immediately."
+                                />
                                 <div className="mt-4 grid gap-4">
                                     <label className="border-border flex items-center gap-3 rounded-lg border p-3 text-sm">
                                         <Checkbox
@@ -303,9 +333,13 @@ export default function AdminSettings({ notificationSettings, platformSettings, 
                     </form>
                 )}
             </div>
-        </AppLayout>
+        </>
     );
 }
+
+AdminSettings.layout = (page: React.ReactNode) => <AppLayout breadcrumbs={breadcrumbs}>{page}</AppLayout>;
+
+export default AdminSettings;
 
 function SectionHeading({ icon, title, description }: { icon: ReactNode; title: string; description: string }) {
     return (

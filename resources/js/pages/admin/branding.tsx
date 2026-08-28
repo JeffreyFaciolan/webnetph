@@ -18,7 +18,7 @@ type BrandingProps = {
     branding: SiteBranding;
 };
 
-export default function Branding({ branding }: BrandingProps) {
+function Branding({ branding }: BrandingProps) {
     const { flash } = usePage<SharedData>().props;
     const { data, setData, post, processing, errors } = useForm<{
         _method: string;
@@ -47,7 +47,7 @@ export default function Branding({ branding }: BrandingProps) {
     }
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <>
             <Head title="Branding" />
             <div className="flex h-full flex-1 flex-col gap-4 p-4">
                 <div className="border-sidebar-border/70 bg-background dark:border-sidebar-border rounded-lg border p-4">
@@ -159,9 +159,13 @@ export default function Branding({ branding }: BrandingProps) {
                     </aside>
                 </form>
             </div>
-        </AppLayout>
+        </>
     );
 }
+
+Branding.layout = (page: React.ReactNode) => <AppLayout breadcrumbs={breadcrumbs}>{page}</AppLayout>;
+
+export default Branding;
 
 function Field({ label, error, className = '', children }: { label: string; error?: string; className?: string; children: React.ReactNode }) {
     return (
