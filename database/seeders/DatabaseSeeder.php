@@ -7,15 +7,15 @@ use Illuminate\Database\Seeder;
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Seed the application's database.
+     * Safe to re-run: every seeder only creates what is missing and never
+     * overwrites content edited in the CMS.
      */
     public function run(): void
     {
-        $this->call(CmsAccessSeeder::class);
-        $this->call(SportSeeder::class);
-        $this->call(SubscriptionSeeder::class);
-        $this->call(UserSeeder::class);
-        $this->call(SiteBrandingSeeder::class);
-        $this->call(ContentPageSeeder::class);
+        $this->call([
+            AdminUserSeeder::class,
+            SiteSettingsSeeder::class,
+            PageSeeder::class,
+        ]);
     }
 }

@@ -5,7 +5,7 @@ import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';
 import { route as routeFn } from 'ziggy-js';
 import { initializeTheme } from './hooks/use-appearance';
-import { type SiteBranding } from './types';
+import { type Site } from './types';
 
 declare global {
     const route: typeof routeFn;
@@ -23,18 +23,25 @@ function getReadableForeground(hexColor: string) {
     return luminance > 0.58 ? '#111827' : '#ffffff';
 }
 
-function applyBrandingTheme(branding?: SiteBranding | null) {
-    if (branding?.primary_color && hexColorPattern.test(branding.primary_color)) {
-        const foreground = getReadableForeground(branding.primary_color);
+/**
+ * Applies the brand colour and favicon from Admin → Site settings.
+ */
+function applyBranding(site?: Site | null) {
+    const root = document.documentElement;
 
-        document.documentElement.style.setProperty('--primary', branding.primary_color);
-        document.documentElement.style.setProperty('--sidebar-primary', branding.primary_color);
-        document.documentElement.style.setProperty('--ring', branding.primary_color);
-        document.documentElement.style.setProperty('--primary-foreground', foreground);
-        document.documentElement.style.setProperty('--sidebar-primary-foreground', foreground);
+    if (site?.primary_color && hexColorPattern.test(site.primary_color)) {
+        const foreground = getReadableForeground(site.primary_color);
+
+        root.style.setProperty('--brand', site.primary_color);
+        root.style.setProperty('--brand-foreground', foreground);
+        root.style.setProperty('--primary', site.primary_color);
+        root.style.setProperty('--sidebar-primary', site.primary_color);
+        root.style.setProperty('--ring', site.primary_color);
+        root.style.setProperty('--primary-foreground', foreground);
+        root.style.setProperty('--sidebar-primary-foreground', foreground);
     }
 
-    if (branding?.favicon_url) {
+    if (site?.favicon_url) {
         let favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
 
         if (!favicon) {
@@ -43,19 +50,21 @@ function applyBrandingTheme(branding?: SiteBranding | null) {
             document.head.appendChild(favicon);
         }
 
-        favicon.href = branding.favicon_url;
+        favicon.href = site.favicon_url;
     }
 }
 
 createInertiaApp({
-    title: (title) => `${title} - ${appName}`,
+    // Public pages pass a complete title from the server (see <Seo>); admin
+    // pages pass a short title that gets the CMS suffix.
+    title: (title) => (title ? title : appName),
     resolve: (name) => resolvePageComponent(`./pages/${name}.tsx`, import.meta.glob('./pages/**/*.tsx')),
     setup({ el, App, props }) {
         const root = createRoot(el);
 
-        applyBrandingTheme(props.initialPage.props.branding as SiteBranding | undefined);
+        applyBranding(props.initialPage.props.site as Site | undefined);
         router.on('success', (event) => {
-            applyBrandingTheme(event.detail.page.props.branding as SiteBranding | undefined);
+            applyBranding(event.detail.page.props.site as Site | undefined);
         });
 
         root.render(<App {...props} />);

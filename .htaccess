@@ -1,6 +1,16 @@
+# Used only when the web server's document root is the project folder (e.g.
+# XAMPP serving http://localhost/webnetph). In production, point the document
+# root at public/ instead; this file is then never read.
+
 <IfModule mod_negotiation.c>
     Options -MultiViews -Indexes
 </IfModule>
+
+# Defence in depth: never serve dotfiles (.env, .git, ...) even if
+# mod_rewrite is unavailable.
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
@@ -13,14 +23,17 @@
     RewriteCond %{THE_REQUEST} \s/+(.*/)?public/([^\s?]*) [NC]
     RewriteRule ^ /%1%2 [R=301,L,NE]
 
-    # Serve public assets without exposing /public in the URL.
+    # Serve built assets from public/ without exposing /public in the URL.
     RewriteRule ^build/(.*)$ public/build/$1 [L]
-    RewriteRule ^storage/(.*)$ public/storage/$1 [L]
     RewriteRule ^favicon\.ico$ public/favicon.ico [L]
-    RewriteRule ^robots\.txt$ public/robots.txt [L]
 
-    # Everything else goes through Laravel.
-    RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteCond %{REQUEST_FILENAME} !-d
+    # Requests already mapped into public/ (above) or to the front controller.
+    RewriteRule ^public/ - [L]
+    RewriteRule ^index\.php$ - [L]
+
+    # Everything else goes through Laravel, including files that exist in the
+    # project root (.env, composer.json, artisan, storage/...), so they are
+    # never served directly. Laravel serves /media/*, /robots.txt and
+    # /sitemap.xml itself.
     RewriteRule ^ index.php [L]
 </IfModule>

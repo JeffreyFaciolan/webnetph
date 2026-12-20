@@ -1,129 +1,103 @@
 <?php
 
-use App\Http\Controllers\Admin\AdminSettingsController;
-use App\Http\Controllers\Admin\BrandingController;
-use App\Http\Controllers\Admin\CoachManagerController;
-use App\Http\Controllers\Admin\ContentPageController;
-use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
-use App\Http\Controllers\Admin\PlatformPaymentMethodController;
-use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
-use App\Http\Controllers\Admin\SubscriptionPlanController;
-use App\Http\Controllers\Admin\UserAccessController;
-use App\Http\Controllers\Admin\UserManagerController;
-use App\Http\Controllers\Coach\AvailabilityController as CoachAvailabilityController;
-use App\Http\Controllers\Coach\BillingController as CoachBillingController;
-use App\Http\Controllers\Coach\BookingController as CoachBookingController;
-use App\Http\Controllers\Coach\ProfileController as CoachProfileController;
-use App\Http\Controllers\Coach\ReviewController as CoachReviewController;
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\GuestBookingController;
-use App\Http\Controllers\GuestReviewController;
-use App\Http\Controllers\LocationController;
-use App\Http\Controllers\PaymentProofController;
-use App\Http\Controllers\PlatformInquiryController;
-use App\Http\Controllers\PublicBookingController;
-use App\Http\Controllers\PublicCoachController;
-use App\Http\Controllers\PublicContentPageController;
-use App\Http\Controllers\WelcomeController;
-use App\Models\CmsModule;
+use App\Http\Controllers\Admin\ContentActionController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\InquiryController as AdminInquiryController;
+use App\Http\Controllers\Admin\MediaController;
+use App\Http\Controllers\Admin\PageController as AdminPageController;
+use App\Http\Controllers\Admin\PartnerController as AdminPartnerController;
+use App\Http\Controllers\Admin\PreviewController;
+use App\Http\Controllers\Admin\ProductCategoryController;
+use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\ProjectController;
+use App\Http\Controllers\Admin\SiteSettingsController;
+use App\Http\Controllers\Admin\TeamMemberController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Site\AboutController;
+use App\Http\Controllers\Site\ContactController;
+use App\Http\Controllers\Site\HomeController;
+use App\Http\Controllers\Site\InquiryController;
+use App\Http\Controllers\Site\MediaFileController;
+use App\Http\Controllers\Site\OfferingController;
+use App\Http\Controllers\Site\PageController;
+use App\Http\Controllers\Site\PartnerController;
+use App\Http\Controllers\Site\PortfolioController;
+use App\Http\Controllers\Site\RobotsController;
+use App\Http\Controllers\Site\SitemapController;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Storage;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
-Route::get('uploaded-assets/{path}', function (string $path): BinaryFileResponse {
-    $path = ltrim(str_replace('\\', '/', $path), '/');
-    $allowedDirectories = ['branding/', 'coach-profiles/'];
+/*
+|--------------------------------------------------------------------------
+| Public site
+|--------------------------------------------------------------------------
+| Every query behind these routes goes through the Publishable::published()
+| scope, so drafts and future-scheduled content return 404.
+*/
 
-    abort_unless(collect($allowedDirectories)->contains(fn (string $directory) => str_starts_with($path, $directory)), 404);
-    abort_unless(Storage::disk('public')->exists($path), 404);
+Route::get('media/{path}', MediaFileController::class)->where('path', '.*')->name('media.show');
+Route::get('sitemap.xml', SitemapController::class)->name('sitemap');
+Route::get('robots.txt', RobotsController::class)->name('robots');
 
-    return response()->file(Storage::disk('public')->path($path));
-})->where('path', '.*')->name('uploaded-assets.show');
+Route::get('/', HomeController::class)->name('home');
+Route::get('about', AboutController::class)->name('about');
 
-Route::get('/', [WelcomeController::class, 'index'])->name('home');
-Route::get('coaches', [PublicCoachController::class, 'index'])->name('coaches.index');
-Route::post('inquiries', [PlatformInquiryController::class, 'store'])->name('inquiries.store')
-    ->middleware('throttle:10,1');
-Route::get('reviews/{token}', [GuestReviewController::class, 'show'])->name('reviews.show');
-Route::post('reviews/{token}', [GuestReviewController::class, 'store'])->name('reviews.store')
-    ->middleware('throttle:10,1');
+Route::get('products-and-services', [OfferingController::class, 'index'])->name('offerings.index');
+Route::get('products-and-services/{category:slug}', [OfferingController::class, 'category'])->name('offerings.category');
+Route::get('products-and-services/{category:slug}/{product:slug}', [OfferingController::class, 'show'])->name('offerings.show');
 
-Route::prefix('locations')->name('locations.')->group(function () {
-    Route::get('provinces', [LocationController::class, 'provinces'])->name('provinces');
-    Route::get('cities', [LocationController::class, 'cities'])->name('cities');
+Route::get('portfolio', [PortfolioController::class, 'index'])->name('portfolio.index');
+Route::get('portfolio/{project:slug}', [PortfolioController::class, 'show'])->name('portfolio.show');
+
+Route::get('partners', PartnerController::class)->name('partners');
+
+Route::get('contact', ContactController::class)->name('contact');
+Route::post('contact', [InquiryController::class, 'store'])->middleware('throttle:inquiries')->name('inquiries.store');
+
+/*
+|--------------------------------------------------------------------------
+| Admin CMS
+|--------------------------------------------------------------------------
+| "staff" lets active admins and editors in; policies decide the rest.
+*/
+
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'staff'])->group(function () {
+    Route::get('/', DashboardController::class)->name('dashboard');
+
+    Route::resource('pages', AdminPageController::class)->except('show');
+    Route::resource('categories', ProductCategoryController::class)->except('show')->parameters(['categories' => 'category']);
+    Route::resource('products', ProductController::class)->except('show');
+    Route::resource('projects', ProjectController::class)->except('show');
+    Route::resource('partners', AdminPartnerController::class)->except('show');
+    Route::resource('team', TeamMemberController::class)->except('show')->parameters(['team' => 'teamMember']);
+
+    $types = implode('|', array_keys(ContentActionController::TYPES));
+    Route::post('content/{type}/reorder', [ContentActionController::class, 'reorder'])->where('type', $types)->name('content.reorder');
+    Route::post('content/{type}/{id}/publish', [ContentActionController::class, 'publish'])->where(['type' => $types, 'id' => '[0-9]+'])->name('content.publish');
+    Route::post('content/{type}/{id}/unpublish', [ContentActionController::class, 'unpublish'])->where(['type' => $types, 'id' => '[0-9]+'])->name('content.unpublish');
+    Route::get('preview/{type}/{id}', PreviewController::class)->where(['type' => $types, 'id' => '[0-9]+'])->name('preview');
+
+    Route::get('media', [MediaController::class, 'index'])->name('media.index');
+    Route::get('media/browse', [MediaController::class, 'browse'])->name('media.browse');
+    Route::post('media', [MediaController::class, 'store'])->middleware('throttle:60,1')->name('media.store');
+    Route::put('media/{media}', [MediaController::class, 'update'])->name('media.update');
+    Route::delete('media/{media}', [MediaController::class, 'destroy'])->name('media.destroy');
+
+    Route::get('inquiries', [AdminInquiryController::class, 'index'])->name('inquiries.index');
+    Route::get('inquiries/{inquiry}', [AdminInquiryController::class, 'show'])->name('inquiries.show');
+    Route::put('inquiries/{inquiry}', [AdminInquiryController::class, 'update'])->name('inquiries.update');
+    Route::delete('inquiries/{inquiry}', [AdminInquiryController::class, 'destroy'])->name('inquiries.destroy');
+
+    Route::get('users', [UserController::class, 'index'])->name('users.index');
+    Route::post('users', [UserController::class, 'store'])->name('users.store');
+    Route::put('users/{user}', [UserController::class, 'update'])->name('users.update');
+    Route::delete('users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+
+    Route::get('settings', [SiteSettingsController::class, 'edit'])->name('settings.edit');
+    Route::put('settings', [SiteSettingsController::class, 'update'])->name('settings.update');
 });
-
-Route::middleware(['auth'])->group(function () {
-    Route::get('dashboard', DashboardController::class)->name('dashboard');
-    Route::get('payments/{coachPayment}/proof', PaymentProofController::class)->name('payments.proof.show');
-
-    Route::prefix('coach')->name('coach.')->middleware(['verified', 'coach'])->group(function () {
-        Route::get('profile', [CoachProfileController::class, 'edit'])->name('profile.edit');
-        Route::put('profile', [CoachProfileController::class, 'update'])->name('profile.update');
-        Route::get('profile/preview', [CoachProfileController::class, 'preview'])->name('profile.preview');
-        Route::get('availability', [CoachAvailabilityController::class, 'edit'])->name('availability.edit');
-        Route::put('availability', [CoachAvailabilityController::class, 'update'])->name('availability.update');
-        Route::get('bookings', [CoachBookingController::class, 'index'])->name('bookings.index');
-        Route::put('bookings/{booking}/status', [CoachBookingController::class, 'updateStatus'])->name('bookings.status.update');
-        Route::get('reviews', [CoachReviewController::class, 'index'])->name('reviews.index');
-        Route::put('reviews/{coachReview}/reply', [CoachReviewController::class, 'reply'])->name('reviews.reply');
-        Route::get('billing', [CoachBillingController::class, 'index'])->name('billing.index');
-        Route::post('billing/payments', [CoachBillingController::class, 'store'])->name('billing.payments.store');
-    });
-
-    Route::prefix('admin')->name('admin.')->group(function () {
-        Route::middleware('admin')->group(function () {
-            Route::get('users', [UserManagerController::class, 'index'])->name('users.index');
-            Route::get('coaches', [CoachManagerController::class, 'index'])->name('coaches.index');
-            Route::put('coaches/{coachProfile}', [CoachManagerController::class, 'update'])->name('coaches.update');
-            Route::get('reviews', [AdminReviewController::class, 'index'])->name('reviews.index');
-            Route::put('reviews/{coachReview}', [AdminReviewController::class, 'update'])->name('reviews.update');
-            Route::get('payments', [AdminPaymentController::class, 'index'])->name('payments.index');
-            Route::put('payments/{coachPayment}', [AdminPaymentController::class, 'update'])->name('payments.update');
-            Route::post('users', [UserManagerController::class, 'store'])->name('users.store');
-            Route::put('users/{user}', [UserManagerController::class, 'update'])->name('users.update');
-            Route::delete('users/{user}', [UserManagerController::class, 'destroy'])->name('users.destroy');
-            Route::get('access', [UserAccessController::class, 'index'])->name('access.index');
-            Route::put('access/{user}', [UserAccessController::class, 'update'])->name('access.update');
-            Route::get('settings', [AdminSettingsController::class, 'edit'])->name('settings.edit');
-            Route::put('settings', [AdminSettingsController::class, 'update'])->name('settings.update');
-            Route::put('settings/platform', [AdminSettingsController::class, 'updatePlatform'])->name('settings.platform.update');
-            Route::post('settings/test-email', [AdminSettingsController::class, 'sendTestEmail'])->name('settings.test-email');
-
-            Route::get('plans', [SubscriptionPlanController::class, 'index'])->name('plans.index');
-            Route::post('plans', [SubscriptionPlanController::class, 'store'])->name('plans.store');
-            Route::put('plans/{subscriptionPlan}', [SubscriptionPlanController::class, 'update'])->name('plans.update');
-            Route::delete('plans/{subscriptionPlan}', [SubscriptionPlanController::class, 'destroy'])->name('plans.destroy');
-
-            Route::get('payment-methods', [PlatformPaymentMethodController::class, 'index'])->name('payment-methods.index');
-            Route::post('payment-methods', [PlatformPaymentMethodController::class, 'store'])->name('payment-methods.store');
-            Route::put('payment-methods/{platformPaymentMethod}', [PlatformPaymentMethodController::class, 'update'])->name('payment-methods.update');
-            Route::delete('payment-methods/{platformPaymentMethod}', [PlatformPaymentMethodController::class, 'destroy'])->name('payment-methods.destroy');
-        });
-
-        Route::middleware('cms.module:'.CmsModule::SLUG_CONTENT_PAGES)->group(function () {
-            Route::get('pages', [ContentPageController::class, 'index'])->name('pages.index');
-            Route::put('pages/{contentPage}', [ContentPageController::class, 'update'])->name('pages.update');
-        });
-
-        Route::middleware('cms.module:'.CmsModule::SLUG_BRANDING)->group(function () {
-            Route::get('branding', [BrandingController::class, 'edit'])->name('branding.edit');
-            Route::put('branding', [BrandingController::class, 'update'])->name('branding.update');
-        });
-    });
-});
-
-Route::get('bookings/manage/{token}', [GuestBookingController::class, 'show'])->name('bookings.manage.show');
-Route::put('bookings/manage/{token}/cancel', [GuestBookingController::class, 'cancel'])->name('bookings.manage.cancel')
-    ->middleware('throttle:10,1');
-Route::post('coach/{slug}/bookings', [PublicBookingController::class, 'store'])->name('coaches.bookings.store')
-    ->middleware('throttle:10,1');
-Route::get('coach/{slug}/slots', [PublicCoachController::class, 'slots'])->name('coaches.slots');
-Route::post('coach/{slug}/contact', [PublicCoachController::class, 'trackContact'])->name('coaches.contact')
-    ->middleware('throttle:20,1');
-Route::get('coach/{slug}', [PublicCoachController::class, 'show'])->name('coaches.show');
 
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';
 
-Route::get('{contentPage:slug}', [PublicContentPageController::class, 'show'])->name('pages.show');
+// Legal and other custom pages, e.g. /privacy-policy. Must stay last.
+Route::get('{page:slug}', PageController::class)->where('page', '[a-z0-9]+(?:-[a-z0-9]+)*')->name('pages.show');

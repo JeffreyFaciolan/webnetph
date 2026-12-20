@@ -35,10 +35,4 @@ return [
         ],
     ],
 
-    'psgc' => [
-        'base_url' => env('PSGC_API_BASE_URL', 'https://psgc.gitlab.io/api'),
-        // NCR has no provinces, so its cities hang off the region instead.
-        'ncr_code' => env('PSGC_NCR_CODE', '130000000'),
-    ],
-
 ];

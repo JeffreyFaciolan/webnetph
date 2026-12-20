@@ -1,9 +1,8 @@
 <?php
 
-use App\Http\Middleware\EnsureAdmin;
-use App\Http\Middleware\EnsureCmsModuleAccess;
-use App\Http\Middleware\EnsureCoach;
+use App\Http\Middleware\EnsureStaff;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -19,13 +18,14 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
+            SecurityHeaders::class,
         ]);
 
         $middleware->alias([
-            'admin' => EnsureAdmin::class,
-            'coach' => EnsureCoach::class,
-            'cms.module' => EnsureCmsModuleAccess::class,
+            'staff' => EnsureStaff::class,
         ]);
+
+        $middleware->redirectUsersTo(fn () => route('admin.dashboard'));
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
