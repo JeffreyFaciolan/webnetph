@@ -1,0 +1,1 @@
+import{j as e}from"./app-CuVTy9Iu.js";import{a as o}from"./building-2-PHF0CI3g.js";function a({html:r,className:n}){return r?e.jsx("div",{className:o("prose-content",n),dangerouslySetInnerHTML:{__html:r}}):null}export{a as P};

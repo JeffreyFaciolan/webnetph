@@ -14,6 +14,17 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
+        {{-- Apply the saved light/dark choice before the first paint so the page doesn't flash. Light is the default. --}}
+        <script>
+            (function () {
+                var appearance = null;
+                try { appearance = localStorage.getItem('appearance'); } catch (e) {}
+                var dark = appearance === 'dark' || (appearance === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                document.documentElement.classList.toggle('dark', dark);
+                document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+            })();
+        </script>
+
         @if ($seo)
             <title inertia>{{ $seo['title'] }}</title>
             @if (! empty($seo['description']))

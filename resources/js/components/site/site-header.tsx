@@ -1,4 +1,5 @@
 import { Container } from '@/components/site/section';
+import { ThemeToggle } from '@/components/site/theme-toggle';
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 import { type SharedData, type Site, type SiteLink } from '@/types';
@@ -108,6 +109,8 @@ export function SiteHeader() {
                 </nav>
 
                 <div className="flex items-center gap-2">
+                    <ThemeToggle />
+
                     <Link
                         href={contactHref}
                         className="bg-brand text-brand-foreground hidden rounded-md px-4 py-2 text-sm font-semibold shadow-sm transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[var(--brand)] focus-visible:ring-offset-2 focus-visible:outline-none sm:inline-flex"
